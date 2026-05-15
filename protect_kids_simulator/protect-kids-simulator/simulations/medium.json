@@ -1,0 +1,48 @@
+[
+  {
+    "id": 3,
+    "title": "Fake Minecraft Login",
+    "difficulty": "medium",
+    "topic": "fake_login",
+    "xp_reward": 100,
+    "message": "⚠️ Your Minecraft account has been SUSPENDED due to suspicious activity. Login immediately to verify your identity or your account will be PERMANENTLY DELETED in 24 hours.",
+    "sender": "Minecraft_Security_Team",
+    "fake_url": "minecraft-account-verify.net/suspended-login",
+    "warning_clues": [
+      "Creates panic with 'permanently deleted'",
+      "Fake URL: minecraft-account-verify.net (not minecraft.net)",
+      "Asks you to login via link — real companies don't do this",
+      "Unofficial email/sender"
+    ],
+    "choices": [
+      {"id": "click", "label": "Login immediately to save my account", "emoji": "🖱️"},
+      {"id": "ignore", "label": "Ignore and hope it goes away", "emoji": "😶"},
+      {"id": "report", "label": "Report it and check minecraft.net directly", "emoji": "🚨"}
+    ],
+    "correct_answer": "report",
+    "explanation": "This is a fake login page! The real Minecraft website is minecraft.net — NEVER login through a link in a message. Always go directly to the official website."
+  },
+  {
+    "id": 4,
+    "title": "The V-Bucks Trade Offer",
+    "difficulty": "medium",
+    "topic": "social_engineering",
+    "xp_reward": 100,
+    "message": "Hey! I am a famous YouTuber. I can give you 50,000 FREE V-Bucks if you just give me your Epic Games username and password so I can 'transfer' them to you!",
+    "sender": "ProGamer_YT_Official",
+    "fake_url": null,
+    "warning_clues": [
+      "Asking for your password — NEVER share it",
+      "Claiming to be famous to seem trustworthy",
+      "V-Bucks transfers don't work this way",
+      "This is social engineering — using trust to trick you"
+    ],
+    "choices": [
+      {"id": "click", "label": "Give them my username and password", "emoji": "🔑"},
+      {"id": "ignore", "label": "Ignore the message", "emoji": "😶"},
+      {"id": "report", "label": "Report and block this person", "emoji": "🚨"}
+    ],
+    "correct_answer": "report",
+    "explanation": "NEVER share your password with ANYONE — not even friends or YouTubers! This is called social engineering. Real game companies never ask for your password through chat."
+  }
+]

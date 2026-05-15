@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛡️ Scam Buster — Protect Kids Simulator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@400;600;700;900&display=swap');
+
+  :root {
+    --bg: #0d0d1a;
+    --panel: #131328;
+    --card: #1a1a35;
+    --border: #2a2a55;
+    --accent: #00f5d4;
+    --red: #ff4757;
+    --gold: #ffd700;
+    --purple: #a855f7;
+    --text: #e8e8ff;
+    --muted: #8888aa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── STARS BACKGROUND ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 40% 60%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 70% 10%, rgba(255,255,255,0.3), transparent),
+      radial-gradient(1px 1px at 90% 80%, rgba(255,255,255,0.2), transparent),
+      radial-gradient(1px 1px at 55% 45%, rgba(255,255,255,0.15), transparent);
+    pointer-events: none; z-index: 0;
+  }
+
+  .wrapper { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; padding: 20px; }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    padding: 24px 0 12px;
+  }
+  .header h1 {
+    font-family: 'Bangers', cursive;
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    letter-spacing: 3px;
+    background: linear-gradient(135deg, var(--accent), var(--purple));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+  .header p { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
+
+  /* ── SCREEN SYSTEM ── */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  /* ── DIFFICULTY SELECTION ── */
+  .diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 28px 0; }
+  .diff-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .diff-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .diff-card.easy:hover  { border-color: #2ecc71; box-shadow: 0 8px 30px rgba(46,204,113,0.25); }
+  .diff-card.medium:hover{ border-color: #f39c12; box-shadow: 0 8px 30px rgba(243,156,18,0.25); }
+  .diff-card.hard:hover  { border-color: var(--red); box-shadow: 0 8px 30px rgba(255,71,87,0.25); }
+  .diff-emoji { font-size: 3em; margin-bottom: 10px; }
+  .diff-title { font-family: 'Bangers', cursive; font-size: 1.6rem; letter-spacing: 2px; }
+  .diff-card.easy  .diff-title { color: #2ecc71; }
+  .diff-card.medium .diff-title{ color: #f39c12; }
+  .diff-card.hard  .diff-title { color: var(--red); }
+  .diff-desc { color: var(--muted); font-size: 0.82rem; margin-top: 6px; line-height: 1.4; }
+
+  .username-box {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .username-box label { display: block; font-weight: 700; margin-bottom: 10px; color: var(--accent); }
+  .username-box input {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 1rem;
+    width: 240px;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .username-box input:focus { border-color: var(--accent); }
+
+  /* ── GAME HUD ── */
+  .hud {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .hud-pill {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .hud-pill .val { color: var(--accent); font-size: 1rem; }
+  .hud-pill.streak .val { color: var(--gold); }
+  .hud-pill.timer  .val { color: var(--red); }
+  .hud-pill.xp     .val { color: var(--purple); }
+
+  /* Villain HP bar */
+  .villain-bar {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .villain-face { font-size: 2rem; transition: transform 0.3s; }
+  .villain-face.shake { animation: shake 0.4s; }
+  @keyframes shake { 0%,100%{transform:none} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .villain-info { flex: 1; }
+  .villain-name { font-weight: 900; font-size: 0.9rem; color: var(--red); }
+  .villain-taunt { font-size: 0.78rem; color: var(--muted); margin-top: 2px; font-style: italic; }
+  .hp-track { background: #1a1a1a; border-radius: 100px; height: 10px; margin-top: 6px; overflow: hidden; }
+  .hp-fill {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--red), #ff9500);
+    transition: width 0.6s ease;
+  }
+
+  /* ── AD CARD ── */
+  .scene-label {
+    font-family: 'Bangers', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .ad-card {
+    background: #ffffff;
+    color: #111;
+    border-radius: 14px;
+    padding: 18px;
+    font-family: 'Arial', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    border: 3px solid var(--border);
+    transition: border-color 0.3s;
+    position: relative;
+  }
+  .ad-card.revealed-scam  { border-color: var(--red); }
+  .ad-card.revealed-safe  { border-color: #2ecc71; }
+
+  .url-bar {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-family: monospace;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 10px 0 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .url-bar .lock { color: #2ecc71; }
+  .url-bar .url-text { word-break: break-all; }
+  .url-bar.suspicious .url-text { color: var(--red); animation: pulse 1s ease-in-out 2; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* Clue highlight */
+  .clue-box {
+    background: rgba(0,245,212,0.08);
+    border: 1.5px dashed var(--accent);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 0.8rem;
+    color: var(--accent);
+    margin: 10px 0;
+    display: none;
+  }
+  .clue-box.visible { display: block; animation: fadeIn 0.3s; }
+
+  /* Scan power-up */
+  .scan-btn {
+    background: linear-gradient(135deg, #1a1a35, #2a2a55);
+    border: 2px solid var(--accent);
+    border-radius: 100px;
+    color: var(--accent);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 12px;
+  }
+  .scan-btn:hover:not(:disabled) { background: var(--accent); color: var(--bg); }
+  .scan-btn:disabled { opacity: 0.35; cursor: not-allowed; border-color: var(--muted); color: var(--muted); }
+
+  /* ── CHOICES ── */
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .choice-btn {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .choice-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(0,245,212,0.07); transform: translateX(4px); }
+  .choice-btn.correct  { background: rgba(46,204,113,0.2); border-color: #2ecc71; color: #2ecc71; }
+  .choice-btn.wrong    { background: rgba(255,71,87,0.2);  border-color: var(--red); color: var(--red); }
+  .choice-btn:disabled { cursor: default; }
+
+  /* Timer ring */
+  .timer-wrap { position: relative; width: 52px; height: 52px; flex-shrink: 0; }
+  .timer-wrap svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .timer-wrap .ring-bg  { fill: none; stroke: var(--border); stroke-width: 4; }
+  .timer-wrap .ring-fill{ fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round;
+    stroke-dasharray: 138; transition: stroke-dashoffset 1s linear, stroke 0.3s; }
+  .timer-wrap .ring-fill.urgent { stroke: var(--red); }
+  .timer-num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: 'Bangers', cursive; font-size: 1.3rem; color: var(--accent); }
+  .timer-num.urgent { color: var(--red); }
+
+  /* ── RESULT OVERLAY ── */
+  .result-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .result-overlay.show { display: flex; animation: fadeIn 0.3s; }
+  .result-box {
+    background: var(--card);
+    border: 3px solid var(--border);
+    border-radius: 20px;
+    padding: 32px 28px;
+    max-width: 440px;
+    width: 90%;
+    text-align: center;
+  }
+  .result-box.correct-result { border-color: #2ecc71; }
+  .result-box.wrong-result   { border-color: var(--red); animation: screenShake 0.4s; }
+  @keyframes screenShake {
+    0%,100%{transform:none} 20%{transform:translateX(-10px) rotate(-1deg)}
+    40%{transform:translateX(10px) rotate(1deg)} 60%{transform:translateX(-8px)} 80%{transform:translateX(8px)}
+  }
+  .result-icon { font-size: 3.5rem; margin-bottom: 10px; }
+  .result-title { font-family: 'Bangers', cursive; font-size: 2rem; letter-spacing: 2px; margin-bottom: 8px; }
+  .result-box.correct-result .result-title { color: #2ecc71; }
+  .result-box.wrong-result   .result-title { color: var(--red); }
+  .result-explain {
+    background: var(--panel);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: var(--text);
+    text-align: left;
+    margin: 12px 0;
+  }
+  .xp-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--purple), #7c3aed);
+    border-radius: 100px;
+    padding: 4px 16px;
+    font-weight: 900;
+    font-size: 0.9rem;
+    color: white;
+    margin: 6px 0 14px;
+  }
+  .next-btn {
+    background: linear-gradient(135deg, var(--accent), #00c9a7);
+    color: var(--bg);
+    border: none;
+    border-radius: 100px;
+    padding: 12px 32px;
+    font-family: 'Bangers', cursive;
+    font-size: 1.3rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .next-btn:hover { transform: scale(1.05); box-shadow: 0 6px 24px rgba(0,245,212,0.4); }
+
+  /* ── END SCREEN ── */
+  .end-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 28px;
+    text-align: center;
+    margin-top: 20px;
+  }
+  .end-title { font-family: 'Bangers', cursive; font-size: clamp(2rem,6vw,3rem); letter-spacing: 3px; }
+  .end-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin: 24px 0;
+  }
+  .stat-box {
+    background: var(--panel);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+  }
+  .stat-box .num { font-family: 'Bangers', cursive; font-size: 2rem; color: var(--accent); }
+  .stat-box .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+  .save-status { font-size: 0.85rem; color: var(--muted); margin: 8px 0; min-height: 20px; }
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+  .btn {
+    border: none; border-radius: 100px;
+    padding: 12px 28px;
+    font-family: 'Bangers', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover { transform: scale(1.05); }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #00c9a7); color: var(--bg); }
+  .btn-secondary { background: var(--panel); color: var(--text); border: 2px solid var(--border); }
+  .btn-leaderboard { background: linear-gradient(135deg, var(--gold), #ff9500); color: #1a1a00; }
+
+  /* ── LEADERBOARD SCREEN ── */
+  .lb-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .lb-table th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1px;
+    padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  .lb-table td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.9rem; }
+  .lb-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .rank-gold   { color: var(--gold); font-family: 'Bangers', cursive; font-size: 1.1rem; }
+  .rank-silver { color: #c0c0c0; font-family: 'Bangers', cursive; font-size: 1.1rem; }
+  .rank-bronze { color: #cd7f32; font-family: 'Bangers', cursive; font-size: 1.1rem; }
+  .rank-other  { color: var(--muted); font-family: 'Bangers', cursive; font-size: 1.1rem; }
+  .lb-empty { text-align: center; color: var(--muted); padding: 40px; font-size: 0.95rem; }
+  .diff-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .diff-tab {
+    background: var(--card); border: 2px solid var(--border); border-radius: 100px;
+    padding: 6px 18px; color: var(--muted); font-weight: 700; font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .diff-tab.active { border-color: var(--accent); color: var(--accent); }
+
+  /* Loading */
+  .loader { text-align: center; padding: 40px; color: var(--muted); }
+  .loader .spin { display: inline-block; font-size: 2rem; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Streak popup */
+  .streak-popup {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%) scale(0);
+    background: linear-gradient(135deg, var(--gold), #ff9500);
+    color: #1a1a00;
+    border-radius: 100px;
+    padding: 10px 24px;
+    font-family: 'Bangers', cursive;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    z-index: 200;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .streak-popup.show { transform: translateX(-50%) scale(1); }
+
+  /* Combo badge in result */
+  .combo-badge {
+    background: linear-gradient(135deg, var(--gold), #ff9500);
+    color: #1a1a00;
+    border-radius: 100px;
+    padding: 3px 14px;
+    font-weight: 900;
+    font-size: 0.82rem;
+    display: none;
+    margin-bottom: 8px;
+  }
+  .combo-badge.show { display: inline-block; }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- HEADER (always visible) -->
+  <div class="header">
+    <h1>🛡️ SCAM BUSTER</h1>
+    <p>Can you outsmart the Shadow Hacker? Spot fake ads before they steal your data!</p>
+  </div>
+
+  <!-- ─── SCREEN 1: MENU ─── -->
+  <div id="screen-menu" class="screen active">
+    <div class="username-box">
+      <label>⚡ Enter your name to save your score</label>
+      <input type="text" id="username-input" placeholder="CyberKid42" maxlength="20">
+    </div>
+
+    <div style="text-align:center;margin-bottom:14px">
+      <span style="font-family:'Bangers',cursive;font-size:1.3rem;letter-spacing:2px;color:var(--accent)">⚔️ CHOOSE YOUR DIFFICULTY</span>
+    </div>
+
+    <div class="diff-grid">
+      <div class="diff-card easy" onclick="startGame('easy')">
+        <div class="diff-emoji">🟢</div>
+        <div class="diff-title">EASY</div>
+        <div class="diff-desc">Obvious scams. Learn the basics of what to look out for!</div>
+        <div style="margin-top:10px;font-size:0.75rem;color:#2ecc71">5-6 questions · 20 sec each</div>
+      </div>
+      <div class="diff-card medium" onclick="startGame('medium')">
+        <div class="diff-emoji">🟡</div>
+        <div class="diff-title">MEDIUM</div>
+        <div class="diff-desc">Trickier scams. Look closely at URLs and sender details.</div>
+        <div style="margin-top:10px;font-size:0.75rem;color:#f39c12">6 questions · 15 sec each</div>
+      </div>
+      <div class="diff-card hard" onclick="startGame('hard')">
+        <div class="diff-emoji">🔴</div>
+        <div class="diff-title">HARD</div>
+        <div class="diff-desc">Very convincing fakes. Even adults fall for these — can you catch them all?</div>
+        <div style="margin-top:10px;font-size:0.75rem;color:var(--red)">6 questions · 12 sec each</div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn btn-leaderboard" onclick="showLeaderboard()">🏆 LEADERBOARD</button>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 2: GAME ─── -->
+  <div id="screen-game" class="screen">
+
+    <!-- Villain bar -->
+    <div class="villain-bar">
+      <div class="villain-face" id="villain-face">😈</div>
+      <div class="villain-info">
+        <div class="villain-name">SHADOW HACKER</div>
+        <div class="villain-taunt" id="villain-taunt">You'll never catch my scams, kid...</div>
+        <div class="hp-track"><div class="hp-fill" id="hp-fill" style="width:100%"></div></div>
+      </div>
+      <div class="timer-wrap">
+        <svg viewBox="0 0 50 50">
+          <circle class="ring-bg" cx="25" cy="25" r="22"/>
+          <circle class="ring-fill" id="timer-ring" cx="25" cy="25" r="22" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-num" id="timer-num">15</div>
+      </div>
+    </div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-pill">❓ Q<span class="val" id="q-counter">1/6</span></div>
+      <div class="hud-pill xp">⚡ XP<span class="val" id="xp-display">0</span></div>
+      <div class="hud-pill streak">🔥 Streak<span class="val" id="streak-display">0</span></div>
+      <div class="hud-pill">
+        <button class="scan-btn" id="scan-btn" onclick="useScan()">🔍 SCAN (<span id="scan-count">3</span>)</button>
+      </div>
+    </div>
+
+    <!-- Scene label -->
+    <div class="scene-label" id="scene-label">📧 Loading...</div>
+
+    <!-- URL bar -->
+    <div class="url-bar" id="url-bar">
+      <span class="lock">🔒</span>
+      <span class="url-text" id="url-text">loading...</span>
+    </div>
+
+    <!-- Clue box -->
+    <div class="clue-box" id="clue-box">💡 <span id="clue-text"></span></div>
+
+    <!-- Ad card -->
+    <div class="ad-card" id="ad-card"></div>
+
+    <!-- Choices -->
+    <div class="choices" id="choices-container"></div>
+  </div>
+
+  <!-- ─── SCREEN 3: END ─── -->
+  <div id="screen-end" class="screen">
+    <div class="end-card">
+      <div id="end-emoji" style="font-size:3.5rem;margin-bottom:10px">🏆</div>
+      <div class="end-title" id="end-title">MISSION COMPLETE!</div>
+      <div id="end-subtitle" style="color:var(--muted);margin:8px 0 0;font-size:0.9rem"></div>
+
+      <div class="end-stats">
+        <div class="stat-box">
+          <div class="num" id="end-score">0</div>
+          <div class="lbl">SCORE</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="end-xp">0</div>
+          <div class="lbl">XP EARNED</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="end-correct">0/0</div>
+          <div class="lbl">CORRECT</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="end-streak">0</div>
+          <div class="lbl">BEST STREAK</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="end-accuracy">0%</div>
+          <div class="lbl">ACCURACY</div>
+        </div>
+      </div>
+
+      <div class="save-status" id="save-status">💾 Saving score...</div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="playAgain()">🔄 PLAY AGAIN</button>
+        <button class="btn btn-leaderboard" onclick="showLeaderboard()">🏆 LEADERBOARD</button>
+        <button class="btn btn-secondary" onclick="goMenu()">🏠 MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN 4: LEADERBOARD ─── -->
+  <div id="screen-lb" class="screen">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div style="font-family:'Bangers',cursive;font-size:1.8rem;letter-spacing:2px;color:var(--gold)">🏆 LEADERBOARD</div>
+      <button class="btn btn-secondary" style="font-size:0.9rem;padding:8px 18px" onclick="goMenu()">← BACK</button>
+    </div>
+
+    <div class="diff-tabs">
+      <div class="diff-tab active" onclick="loadLeaderboard('all')" data-diff="all">🌐 All</div>
+      <div class="diff-tab" onclick="loadLeaderboard('easy')" data-diff="easy">🟢 Easy</div>
+      <div class="diff-tab" onclick="loadLeaderboard('medium')" data-diff="medium">🟡 Medium</div>
+      <div class="diff-tab" onclick="loadLeaderboard('hard')" data-diff="hard">🔴 Hard</div>
+    </div>
+
+    <div id="lb-content">
+      <div class="loader"><span class="spin">⚙️</span><br>Loading leaderboard...</div>
+    </div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<!-- Result overlay -->
+<div class="result-overlay" id="result-overlay">
+  <div class="result-box" id="result-box">
+    <div class="result-icon" id="result-icon">✅</div>
+    <div class="result-title" id="result-title">NICE CATCH!</div>
+    <div class="combo-badge" id="combo-badge">🔥 COMBO x3!</div>
+    <div class="xp-badge" id="xp-badge">+150 XP</div>
+    <div class="result-explain" id="result-explain"></div>
+    <button class="next-btn" onclick="nextQuestion()">NEXT CHALLENGE →</button>
+  </div>
+</div>
+
+<!-- Streak popup -->
+<div class="streak-popup" id="streak-popup">🔥 3x COMBO!</div>
+
+<script>
+const API = 'http://localhost:5000';
+
+// ─── STATE ─────────────────────────────────────
+let state = {
+  scenarios: [],
+  current: 0,
+  score: 0,
+  xp: 0,
+  streak: 0,
+  maxStreak: 0,
+  correct: 0,
+  total: 0,
+  scanUses: 3,
+  difficulty: 'easy',
+  timer: null,
+  timeLeft: 15,
+  maxTime: 15,
+  startTime: null,
+  sessionStart: null,
+  answers: [],
+  username: ''
+};
+
+const VILLAIN_TAUNTS = {
+  neutral: ["You'll never catch my scams, kid...", "Think you're smart? Try this one!", "Tick tock... time is running out!", "One wrong move and I win!"],
+  losing:  ["N-no! How did you find that?!", "Lucky guess... probably...", "You got me that time!", "This kid is actually good..."],
+  winning: ["HAHAHA! Fooled you!", "Too slow, too slow!", "My scams are UNSTOPPABLE!", "Gotcha! Better luck next time!"],
+};
+
+const DIFFICULTY_CONFIG = {
+  easy:   { time: 20, label: '🟢 EASY' },
+  medium: { time: 15, label: '🟡 MEDIUM' },
+  hard:   { time: 12, label: '🔴 HARD' }
+};
+
+// ─── SCREEN MANAGEMENT ─────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ─── START GAME ────────────────────────────────
+async function startGame(difficulty) {
+  state.difficulty = difficulty;
+  state.username   = (document.getElementById('username-input').value.trim() || 'Anonymous').substring(0, 20);
+  state.maxTime    = DIFFICULTY_CONFIG[difficulty].time;
+
+  showScreen('game');
+  document.getElementById('lb-content').innerHTML = '';
+
+  // Load scenarios from backend (fallback to inline demo data)
+  try {
+    const res = await fetch(`${API}/api/scenarios/${difficulty}`);
+    const data = await res.json();
+    state.scenarios = data.scenarios;
+  } catch (e) {
+    console.warn('Backend not running — using offline demo data');
+    state.scenarios = getDemoScenarios(difficulty);
+  }
+
+  // Reset state
+  Object.assign(state, {
+    current: 0, score: 0, xp: 0, streak: 0, maxStreak: 0,
+    correct: 0, total: state.scenarios.length,
+    scanUses: 3, answers: [], sessionStart: Date.now()
+  });
+
+  renderQuestion();
+}
+
+// ─── RENDER QUESTION ──────────────────────────
+function renderQuestion() {
+  clearTimer();
+  const q = state.scenarios[state.current];
+  if (!q) { endGame(); return; }
+
+  const maxQ = state.scenarios.length;
+
+  document.getElementById('q-counter').textContent     = `${state.current + 1}/${maxQ}`;
+  document.getElementById('xp-display').textContent    = state.xp;
+  document.getElementById('streak-display').textContent= state.streak;
+  document.getElementById('scan-count').textContent    = state.scanUses;
+  document.getElementById('scan-btn').disabled         = state.scanUses <= 0;
+
+  document.getElementById('scene-label').textContent = q.sceneLabel;
+  document.getElementById('url-text').textContent    = q.url;
+  document.getElementById('ad-card').innerHTML       = q.adHTML;
+  document.getElementById('ad-card').className       = 'ad-card';
+
+  const urlBar = document.getElementById('url-bar');
+  urlBar.className = 'url-bar';
+
+  const clueBox  = document.getElementById('clue-box');
+  clueBox.className = 'clue-box';
+  document.getElementById('clue-text').textContent = q.clue;
+
+  // Build choices
+  const container = document.getElementById('choices-container');
+  container.innerHTML = '';
+  q.choices.forEach((choice, i) => {
+    const btn = document.createElement('button');
+    btn.className   = 'choice-btn';
+    btn.textContent = choice;
+    btn.onclick     = () => handleAnswer(i, btn);
+    container.appendChild(btn);
+  });
+
+  // Villain taunt
+  const taunts = VILLAIN_TAUNTS.neutral;
+  document.getElementById('villain-taunt').textContent = taunts[Math.floor(Math.random() * taunts.length)];
+  document.getElementById('villain-face').textContent  = '😈';
+
+  // HP bar
+  const hpPct = Math.max(0, 100 - (state.correct / state.total * 100));
+  document.getElementById('hp-fill').style.width = hpPct + '%';
+
+  state.startTime = Date.now();
+  startTimer();
+}
+
+// ─── TIMER ────────────────────────────────────
+function startTimer() {
+  state.timeLeft = state.maxTime;
+  updateTimerUI(state.timeLeft);
+
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateTimerUI(state.timeLeft);
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      handleTimeout();
+    }
+  }, 1000);
+}
+
+function updateTimerUI(t) {
+  const pct    = t / state.maxTime;
+  const circ   = 138;
+  const offset = circ * (1 - pct);
+  const ring   = document.getElementById('timer-ring');
+  const num    = document.getElementById('timer-num');
+  ring.style.strokeDashoffset = offset;
+  num.textContent = t;
+  const urgent = t <= 5;
+  ring.className = urgent ? 'ring-fill urgent' : 'ring-fill';
+  num.className  = urgent ? 'timer-num urgent' : 'timer-num';
+}
+
+function clearTimer() {
+  if (state.timer) { clearInterval(state.timer); state.timer = null; }
+}
+
+function handleTimeout() {
+  const q = state.scenarios[state.current];
+  disableChoices();
+  state.streak = 0;
+  state.answers.push({ question_id: q.id, was_correct: false, time_to_answer: state.maxTime });
+  showResult(false, q, 0, true);
+}
+
+// ─── SCAN POWER-UP ────────────────────────────
+function useScan() {
+  if (state.scanUses <= 0) return;
+  state.scanUses--;
+  document.getElementById('scan-count').textContent = state.scanUses;
+  document.getElementById('scan-btn').disabled = state.scanUses <= 0;
+
+  document.getElementById('clue-box').classList.add('visible');
+  document.getElementById('url-bar').classList.add('suspicious');
+}
+
+// ─── HANDLE ANSWER ────────────────────────────
+function handleAnswer(chosen, btn) {
+  clearTimer();
+  const q          = state.scenarios[state.current];
+  const correct    = chosen === q.correct;
+  const elapsed    = (Date.now() - state.startTime) / 1000;
+  const timePct    = Math.max(0, state.timeLeft / state.maxTime);
+
+  disableChoices();
+
+  // Highlight buttons
+  document.querySelectorAll('.choice-btn')[q.correct].classList.add('correct');
+  if (!correct) btn.classList.add('wrong');
+
+  // Update stats
+  if (correct) {
+    state.streak++;
+    state.correct++;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+    const comboMult  = Math.min(state.streak, 3);
+    const timeBonus  = Math.round(timePct * 50);
+    const earned     = Math.round(q.xp * comboMult) + timeBonus;
+    state.xp        += earned;
+    state.score     += earned;
+
+    if (state.streak >= 3) showStreakPopup(state.streak);
+  } else {
+    state.streak = 0;
+    villain_taunt('winning');
+  }
+
+  state.answers.push({ question_id: q.id, was_correct: correct, time_to_answer: elapsed });
+  document.getElementById('xp-display').textContent     = state.xp;
+  document.getElementById('streak-display').textContent = state.streak;
+
+  // HP
+  const hpPct = Math.max(0, 100 - (state.correct / state.total * 100));
+  document.getElementById('hp-fill').style.width = hpPct + '%';
+
+  // Villain reaction
+  const face = document.getElementById('villain-face');
+  face.textContent = correct ? '😤' : '😂';
+  face.classList.add('shake');
+  setTimeout(() => face.classList.remove('shake'), 500);
+  villain_taunt(correct ? 'losing' : 'winning');
+
+  const comboMult = correct ? Math.min(state.streak, 3) : 0;
+  const timeBonus = correct ? Math.round((state.timeLeft / state.maxTime) * 50) : 0;
+  const earned    = correct ? Math.round(q.xp * comboMult) + timeBonus : 0;
+  showResult(correct, q, earned, false);
+}
+
+function villain_taunt(mood) {
+  const t = VILLAIN_TAUNTS[mood];
+  document.getElementById('villain-taunt').textContent = t[Math.floor(Math.random() * t.length)];
+}
+
+function disableChoices() {
+  document.querySelectorAll('.choice-btn').forEach(b => b.disabled = true);
+}
+
+// ─── RESULT OVERLAY ──────────────────────────
+function showResult(correct, q, xpEarned, timeout) {
+  const overlay  = document.getElementById('result-overlay');
+  const box      = document.getElementById('result-box');
+  const comboMult= correct ? Math.min(state.streak, 3) : 0;
+
+  document.getElementById('result-icon').textContent = timeout ? '⏰' : correct ? '🎯' : '😬';
+  document.getElementById('result-title').textContent = timeout ? 'TIME\'S UP!' : correct ? 'NICE CATCH!' : 'GOT TRICKED!';
+  document.getElementById('result-explain').innerHTML = q.explanation;
+  document.getElementById('xp-badge').textContent    = correct ? `+${xpEarned} XP` : '+0 XP';
+
+  const comboBadge = document.getElementById('combo-badge');
+  if (correct && comboMult >= 2) {
+    comboBadge.textContent = `🔥 ${comboMult}x COMBO!`;
+    comboBadge.classList.add('show');
+  } else {
+    comboBadge.classList.remove('show');
+  }
+
+  box.className  = correct ? 'result-box correct-result' : 'result-box wrong-result';
+  overlay.classList.add('show');
+}
+
+function nextQuestion() {
+  document.getElementById('result-overlay').classList.remove('show');
+  state.current++;
+  renderQuestion();
+}
+
+// ─── STREAK POPUP ─────────────────────────────
+function showStreakPopup(s) {
+  const pop = document.getElementById('streak-popup');
+  pop.textContent = `🔥 ${s}x COMBO!`;
+  pop.classList.add('show');
+  setTimeout(() => pop.classList.remove('show'), 1800);
+}
+
+// ─── END GAME ─────────────────────────────────
+async function endGame() {
+  showScreen('end');
+  const timeSec = Math.round((Date.now() - state.sessionStart) / 1000);
+  const accuracy= state.total > 0 ? Math.round(state.correct / state.total * 100) : 0;
+
+  document.getElementById('end-title').textContent    = state.correct === state.total ? 'PERFECT SCORE! 🏆' : state.correct >= state.total / 2 ? 'MISSION COMPLETE!' : 'KEEP TRAINING!';
+  document.getElementById('end-emoji').textContent    = state.correct === state.total ? '🏆' : state.correct >= state.total / 2 ? '🛡️' : '💪';
+  document.getElementById('end-subtitle').textContent = `${state.difficulty.toUpperCase()} difficulty · ${state.username}`;
+  document.getElementById('end-score').textContent    = state.score;
+  document.getElementById('end-xp').textContent       = state.xp;
+  document.getElementById('end-correct').textContent  = `${state.correct}/${state.total}`;
+  document.getElementById('end-streak').textContent   = state.maxStreak;
+  document.getElementById('end-accuracy').textContent = accuracy + '%';
+
+  // Save score to backend
+  try {
+    const res = await fetch(`${API}/api/scores`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: state.username,
+        difficulty: state.difficulty,
+        score: state.score,
+        xp_earned: state.xp,
+        correct_answers: state.correct,
+        total_questions: state.total,
+        max_streak: state.maxStreak,
+        time_taken_seconds: timeSec,
+        answers: state.answers
+      })
+    });
+    const data = await res.json();
+    document.getElementById('save-status').textContent = data.success ? `✅ Score saved! Player ID: ${data.player_id}` : '⚠️ Save failed: ' + data.error;
+  } catch (e) {
+    document.getElementById('save-status').textContent = '⚠️ Could not reach backend — score not saved (start Flask server)';
+  }
+}
+
+// ─── LEADERBOARD ─────────────────────────────
+async function showLeaderboard() {
+  showScreen('lb');
+  loadLeaderboard('all');
+}
+
+async function loadLeaderboard(diff) {
+  document.querySelectorAll('.diff-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.diff === diff);
+  });
+
+  document.getElementById('lb-content').innerHTML = '<div class="loader"><span class="spin">⚙️</span><br>Loading...</div>';
+  try {
+    const res  = await fetch(`${API}/api/leaderboard?difficulty=${diff}&limit=15`);
+    const data = await res.json();
+    renderLeaderboard(data.leaderboard, diff);
+  } catch (e) {
+    document.getElementById('lb-content').innerHTML = '<div class="lb-empty">⚠️ Backend server not running.<br>Start your Flask server to see the leaderboard!</div>';
+  }
+}
+
+function renderLeaderboard(board, diff) {
+  if (!board || board.length === 0) {
+    document.getElementById('lb-content').innerHTML = '<div class="lb-empty">No scores yet for this difficulty!<br>Be the first to play! 🚀</div>';
+    return;
+  }
+
+  const rankClass = r => r === 1 ? 'rank-gold' : r === 2 ? 'rank-silver' : r === 3 ? 'rank-bronze' : 'rank-other';
+  const rankEmoji = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : '#' + r;
+
+  const xpCol = diff === 'all'
+    ? `<th>TOTAL XP</th>`
+    : `<th>BEST SCORE</th>`;
+
+  const rows = board.map(p => {
+    const xpVal = diff === 'all' ? (p.total_xp || 0) : (p.best_score || 0);
+    return `<tr>
+      <td class="${rankClass(p.rank)}">${rankEmoji(p.rank)}</td>
+      <td style="font-weight:700">${p.username}</td>
+      <td style="color:var(--accent)">${xpVal.toLocaleString()}</td>
+      <td style="color:var(--muted)">${p.games_played || 0}</td>
+      <td style="color:var(--gold)">${p.best_streak || 0}🔥</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('lb-content').innerHTML = `
+    <table class="lb-table">
+      <thead><tr><th>#</th><th>PLAYER</th>${xpCol}<th>GAMES</th><th>STREAK</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+// ─── NAVIGATION ───────────────────────────────
+function playAgain() { startGame(state.difficulty); }
+function goMenu() { showScreen('menu'); clearTimer(); }
+
+// ─── OFFLINE DEMO DATA ────────────────────────
+// Used when backend is not running — copy of easy scenarios inline
+function getDemoScenarios(difficulty) {
+  return [
+    {
+      id: 'demo1', type: 'fake_popup', difficulty,
+      sceneLabel: '🎮 Pop-up on a gaming website',
+      adHTML: '<div style="background:#ff6b35;color:white;padding:20px;border-radius:10px;text-align:center"><b style="font-size:1.3em">🎉 CONGRATULATIONS!</b><br><br>You are the <b>1,000,000th visitor!</b><br>You have WON a FREE PS5!<br><br><button style="background:white;color:#ff6b35;padding:8px 20px;border:none;border-radius:6px;font-weight:bold;font-size:1.1em">CLAIM YOUR PRIZE NOW!</button></div>',
+      url: 'free-prizes-winner.xyz/claim?user=1000000&ps5=true',
+      clue: 'No website randomly picks a "millionth visitor" — this is a classic fake prize scam',
+      choices: ['✅ Click to claim my PS5!', '⚠️ Suspicious — probably not real', '🚨 Scam — close it immediately'],
+      correct: 2, xp: 150,
+      explanation: 'SCAM! This is a classic fake prize pop-up. Nobody is the "millionth visitor" — this message appears to everyone. Clicking would take you to a site that steals your personal info or installs viruses. Real prize competitions require you to actually enter them first!'
+    },
+    {
+      id: 'demo2', type: 'fake_email', difficulty,
+      sceneLabel: '📧 Email in your inbox',
+      adHTML: 'Dear User,<br><br>Your Roblox account will be <b style="color:red">DELETED in 24 hours</b> unless you verify it now!<br><br><a style="background:#e53935;color:white;padding:8px 16px;border-radius:4px;text-decoration:none">Verify Now →</a><br><br>— Roblox Team',
+      url: 'roblox-account-verify.net/save-account?urgent=true',
+      clue: 'The URL says "roblox-account-verify.net" — the real Roblox website is roblox.com',
+      choices: ['😰 Verify now — I don\'t want to lose my account!', '⚠️ Suspicious — check the URL first', '🚨 Scam — fake Roblox email'],
+      correct: 2, xp: 150,
+      explanation: 'PHISHING SCAM! The URL "roblox-account-verify.net" is NOT Roblox. Real Roblox only uses roblox.com. The 24-hour deadline is a PRESSURE TACTIC to make you panic and not think carefully. If you clicked and logged in, hackers would steal your Roblox account!'
+    },
+    {
+      id: 'demo3', type: 'safe_ad', difficulty,
+      sceneLabel: '🛒 Ad on a shopping website',
+      adHTML: '<div style="background:#f0f7ff;padding:15px;border-radius:8px;border:1px solid #bee3f8"><b>Amazon.co.uk</b> — Summer Sale<br><br>Get up to 30% off electronics this weekend.<br><a style="color:#0066c0">Shop now at amazon.co.uk/deals →</a></div>',
+      url: 'amazon.co.uk/deals/summer-electronics-sale',
+      clue: 'The URL is amazon.co.uk — that is the real official Amazon UK website',
+      choices: ['✅ Looks legitimate — amazon.co.uk is real', '⚠️ Might be suspicious', '🚨 Definitely a scam'],
+      correct: 0, xp: 120,
+      explanation: 'This is SAFE! The URL is amazon.co.uk which is the real Amazon UK website. The offer is reasonable (30% off — not 99% off), there\'s no urgency pressure, and no personal information is being requested. Being safe online means knowing when things ARE legitimate, not just when they\'re scams!'
+    }
+  ];
+}
+</script>
+</body>
+</html>

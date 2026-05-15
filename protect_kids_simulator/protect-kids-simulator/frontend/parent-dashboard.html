@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protect Kids – Parent Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple:#6C3CE1; --purple-light:#8B5CF6; --cyan:#06B6D4;
+    --green:#10B981; --yellow:#F59E0B; --red:#EF4444; --orange:#F97316;
+    --bg:#0B1426; --bg2:#111B2E; --card:rgba(255,255,255,0.04);
+    --border:rgba(255,255,255,0.08); --text:#EEF2FF; --muted:#8B9AB5;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; }
+  /* SIDEBAR */
+  aside { width:260px; background:var(--bg2); border-right:1px solid var(--border); padding:24px 16px; display:flex; flex-direction:column; min-height:100vh; }
+  .logo { display:flex; align-items:center; gap:10px; font-family:'Orbitron',sans-serif; font-size:15px; font-weight:900; margin-bottom:32px; padding:0 8px; }
+  .logo span { font-size:24px; }
+  .parent-info { display:flex; align-items:center; gap:12px; padding:14px; background:rgba(108,60,225,0.1); border:1px solid rgba(108,60,225,0.2); border-radius:14px; margin-bottom:28px; }
+  .parent-avatar { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,var(--purple),var(--cyan)); display:flex; align-items:center; justify-content:center; font-size:22px; }
+  .parent-name { font-size:14px; font-weight:800; }
+  .parent-role { font-size:12px; color:var(--muted); }
+  .nav-section { font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:1px; padding:0 8px; margin-bottom:8px; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:10px; text-decoration:none; color:var(--muted); font-size:14px; font-weight:700; margin-bottom:2px; transition:all 0.2s; cursor:pointer; border:none; background:transparent; font-family:'Nunito',sans-serif; width:100%; }
+  .nav-item.active, .nav-item:hover { background:rgba(108,60,225,0.15); color:var(--text); }
+  .nav-icon { font-size:18px; }
+  .sidebar-bottom { margin-top:auto; }
+  /* MAIN */
+  .main { flex:1; overflow-y:auto; }
+  /* TOP BAR */
+  .topbar { padding:20px 32px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--bg2); position:sticky; top:0; z-index:50; }
+  .topbar-left h2 { font-size:20px; font-weight:900; }
+  .topbar-left p { font-size:13px; color:var(--muted); margin-top:2px; }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .alert-btn { display:flex; align-items:center; gap:6px; padding:8px 16px; background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); border-radius:10px; color:#F87171; font-size:13px; font-weight:700; cursor:pointer; }
+  /* CONTENT */
+  .content { padding:28px 32px; }
+  /* CHILD SELECTOR */
+  .child-tabs { display:flex; gap:12px; margin-bottom:28px; }
+  .child-tab { display:flex; align-items:center; gap:10px; padding:12px 18px; border-radius:14px; border:1.5px solid var(--border); background:var(--card); cursor:pointer; transition:all 0.2s; }
+  .child-tab.active { border-color:var(--purple); background:rgba(108,60,225,0.1); }
+  .child-tab:hover:not(.active) { border-color:var(--purple-light); }
+  .child-tab-avatar { font-size:24px; }
+  .child-tab-info { text-align:left; }
+  .child-tab-name { font-size:14px; font-weight:800; }
+  .child-tab-level { font-size:12px; color:var(--muted); }
+  /* STATS */
+  .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .stat-card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; }
+  .stat-icon-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .stat-icon-bg { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .stat-icon-bg.purple { background:rgba(108,60,225,0.2); }
+  .stat-icon-bg.green { background:rgba(16,185,129,0.2); }
+  .stat-icon-bg.yellow { background:rgba(245,158,11,0.2); }
+  .stat-icon-bg.red { background:rgba(239,68,68,0.2); }
+  .trend { font-size:12px; font-weight:700; }
+  .trend.up { color:var(--green); }
+  .trend.down { color:var(--red); }
+  .stat-val { font-size:28px; font-weight:900; }
+  .stat-label { font-size:13px; color:var(--muted); margin-top:4px; }
+  /* SECTIONS */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:20px; }
+  .section-card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:20px; }
+  .section-title { font-size:16px; font-weight:900; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  /* WEAK AREAS */
+  .weak-area { margin-bottom:14px; }
+  .weak-area-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .weak-label { font-size:14px; font-weight:700; }
+  .weak-score { font-size:13px; font-weight:800; }
+  .prog-bar { height:8px; background:rgba(255,255,255,0.06); border-radius:100px; overflow:hidden; }
+  .prog-fill { height:100%; border-radius:100px; }
+  .prog-fill.high { background:var(--green); }
+  .prog-fill.mid { background:var(--yellow); }
+  .prog-fill.low { background:var(--red); }
+  /* RECENT ACTIVITY */
+  .activity-item { display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+  .activity-item:last-child { border-bottom:none; }
+  .activity-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+  .activity-icon.good { background:rgba(16,185,129,0.15); }
+  .activity-icon.warn { background:rgba(245,158,11,0.15); }
+  .activity-icon.bad { background:rgba(239,68,68,0.15); }
+  .activity-text { flex:1; }
+  .activity-title { font-size:14px; font-weight:700; }
+  .activity-detail { font-size:12px; color:var(--muted); margin-top:2px; }
+  .activity-time { font-size:12px; color:var(--muted); }
+  /* ALERTS */
+  .alert-box { display:flex; align-items:flex-start; gap:12px; padding:14px; border-radius:12px; margin-bottom:10px; }
+  .alert-box.warn { background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.2); }
+  .alert-box.good { background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.2); }
+  .alert-box-icon { font-size:20px; }
+  .alert-box-text { font-size:13px; line-height:1.6; color:var(--muted); }
+  .alert-box-text strong { color:var(--text); }
+  /* RISK SCORE */
+  .risk-circle { width:120px; height:120px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-direction:column; border:4px solid var(--yellow); margin:0 auto 16px; background:rgba(245,158,11,0.08); }
+  .risk-val { font-size:32px; font-weight:900; font-family:'Orbitron',sans-serif; color:var(--yellow); }
+  .risk-label { font-size:11px; color:var(--muted); font-weight:700; }
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><span>🛡️</span> PROTECT KIDS</div>
+  <div class="parent-info">
+    <div class="parent-avatar">👨‍👩‍👧</div>
+    <div>
+      <div class="parent-name">Parent Account</div>
+      <div class="parent-role">Family Dashboard</div>
+    </div>
+  </div>
+  <div class="nav-section" style="margin-top:8px">Overview</div>
+  <button class="nav-item active"><span class="nav-icon">📊</span> Dashboard</button>
+  <button class="nav-item"><span class="nav-icon">👧</span> Child Progress</button>
+  <button class="nav-item"><span class="nav-icon">⚠️</span> Alerts</button>
+  <button class="nav-item"><span class="nav-icon">📅</span> Activity Log</button>
+  <div class="nav-section" style="margin-top:16px">Reports</div>
+  <button class="nav-item"><span class="nav-icon">📈</span> Performance Report</button>
+  <button class="nav-item"><span class="nav-icon">🔒</span> Safety Score</button>
+  <div class="sidebar-bottom">
+    <button class="nav-item" style="color:var(--red)"><span class="nav-icon">🚪</span> Logout</button>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2>Parent Dashboard 👨‍👩‍👧</h2>
+      <p>Monitor your children's cybersecurity awareness progress</p>
+    </div>
+    <div class="topbar-right">
+      <div class="alert-btn">⚠️ 1 Alert</div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="child-tabs">
+      <div class="child-tab active">
+        <div class="child-tab-avatar">😊</div>
+        <div class="child-tab-info">
+          <div class="child-tab-name">Hooria</div>
+          <div class="child-tab-level">Level 7 · Grade 6</div>
+        </div>
+      </div>
+      <div class="child-tab">
+        <div class="child-tab-avatar">🧒</div>
+        <div class="child-tab-info">
+          <div class="child-tab-name">Ali</div>
+          <div class="child-tab-level">Level 3 · Grade 4</div>
+        </div>
+      </div>
+      <div class="child-tab" style="border-style:dashed;justify-content:center;color:var(--muted);font-size:13px;font-weight:700;gap:6px">
+        ➕ Add Child
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon-row"><div class="stat-icon-bg purple">⚡</div><div class="trend up">↑ 12%</div></div>
+        <div class="stat-val">650</div>
+        <div class="stat-label">Total XP Earned</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-row"><div class="stat-icon-bg green">✅</div><div class="trend up">↑ 5%</div></div>
+        <div class="stat-val">82%</div>
+        <div class="stat-label">Correct Answers</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-row"><div class="stat-icon-bg yellow">🎯</div><div class="trend up">↑ 2</div></div>
+        <div class="stat-val">12</div>
+        <div class="stat-label">Missions Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon-row"><div class="stat-icon-bg red">⚠️</div><div class="trend down">Need Help</div></div>
+        <div class="stat-val" style="color:var(--yellow)">2</div>
+        <div class="stat-label">Weak Areas</div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="section-card">
+        <div class="section-title">📊 Awareness by Category</div>
+        <div class="weak-area">
+          <div class="weak-area-top"><div class="weak-label">🎣 Phishing Detection</div><div class="weak-score" style="color:var(--green)">90%</div></div>
+          <div class="prog-bar"><div class="prog-fill high" style="width:90%"></div></div>
+        </div>
+        <div class="weak-area">
+          <div class="weak-area-top"><div class="weak-label">🔐 Fake Login Pages</div><div class="weak-score" style="color:var(--yellow)">65%</div></div>
+          <div class="prog-bar"><div class="prog-fill mid" style="width:65%"></div></div>
+        </div>
+        <div class="weak-area">
+          <div class="weak-area-top"><div class="weak-label">💬 Social Engineering</div><div class="weak-score" style="color:var(--red)">40%</div></div>
+          <div class="prog-bar"><div class="prog-fill low" style="width:40%"></div></div>
+        </div>
+        <div class="weak-area">
+          <div class="weak-area-top"><div class="weak-label">🎁 Fake Giveaways</div><div class="weak-score" style="color:var(--green)">88%</div></div>
+          <div class="prog-bar"><div class="prog-fill high" style="width:88%"></div></div>
+        </div>
+        <div class="weak-area">
+          <div class="weak-area-top"><div class="weak-label">🌐 URL Safety</div><div class="weak-score" style="color:var(--yellow)">72%</div></div>
+          <div class="prog-bar"><div class="prog-fill mid" style="width:72%"></div></div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">🛡️ Overall Safety Score</div>
+        <div class="risk-circle">
+          <div class="risk-val">71</div>
+          <div class="risk-label">MODERATE</div>
+        </div>
+        <div style="text-align:center;font-size:13px;color:var(--muted);line-height:1.6">
+          Hooria has <strong style="color:var(--text)">good awareness</strong> for phishing & giveaway scams, but needs more practice with social engineering and chat-based threats.
+        </div>
+        <div class="alert-box warn" style="margin-top:16px">
+          <div class="alert-box-icon">⚠️</div>
+          <div class="alert-box-text"><strong>Action Recommended:</strong> Practice "Stranger Danger Chat" missions to improve social engineering awareness from 40% to 70%+</div>
+        </div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="section-card">
+        <div class="section-title">📅 Recent Activity</div>
+        <div class="activity-item">
+          <div class="activity-icon good">✅</div>
+          <div class="activity-text">
+            <div class="activity-title">Completed "Fake Robux Trap"</div>
+            <div class="activity-detail">Answered correctly in 12 seconds · +50 XP</div>
+          </div>
+          <div class="activity-time">Today, 4:30 PM</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon warn">⚠️</div>
+          <div class="activity-text">
+            <div class="activity-title">Struggled with "Social Chat" mission</div>
+            <div class="activity-detail">Answered incorrectly – needed hint</div>
+          </div>
+          <div class="activity-time">Today, 4:10 PM</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon good">🎖️</div>
+          <div class="activity-text">
+            <div class="activity-title">Earned "Phishing Hunter" badge</div>
+            <div class="activity-detail">5-day streak milestone achieved!</div>
+          </div>
+          <div class="activity-time">Yesterday</div>
+        </div>
+        <div class="activity-item">
+          <div class="activity-icon good">✅</div>
+          <div class="activity-text">
+            <div class="activity-title">Completed "Fake Login Page" mission</div>
+            <div class="activity-detail">Score: 85% · +100 XP</div>
+          </div>
+          <div class="activity-time">2 days ago</div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">🔔 Parent Alerts</div>
+        <div class="alert-box warn">
+          <div class="alert-box-icon">⚠️</div>
+          <div class="alert-box-text"><strong>Weak Area Detected:</strong> Hooria scored 40% on Social Engineering scenarios. Consider discussing safe chatting practices at home.</div>
+        </div>
+        <div class="alert-box good" style="margin-top:10px">
+          <div class="alert-box-icon">🌟</div>
+          <div class="alert-box-text"><strong>Great Progress!</strong> Hooria correctly identified all phishing attempts this week. Her awareness has improved 12% in the last 7 days.</div>
+        </div>
+        <div class="alert-box good" style="margin-top:10px">
+          <div class="alert-box-icon">🔥</div>
+          <div class="alert-box-text"><strong>5-Day Streak!</strong> Hooria has been practicing cybersecurity daily. Keep encouraging her!</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

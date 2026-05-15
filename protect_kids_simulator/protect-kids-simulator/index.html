@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protect Kids Simulator – Cyber Safety Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple:#6C3CE1; --purple2:#8B5CF6; --cyan:#06B6D4; --cyan2:#67E8F9;
+    --green:#10B981; --yellow:#F59E0B; --red:#EF4444; --pink:#EC4899;
+    --bg:#0A0618; --bg2:#130D2B; --bg3:#1C1540;
+    --card:rgba(255,255,255,0.05); --border:rgba(255,255,255,0.1);
+    --text:#F5F0FF; --muted:#9D8FC0;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;}
+
+  /* STARS */
+  .starfield{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--dur,3s) infinite alternate;}
+  @keyframes twinkle{from{opacity:.1;transform:scale(1)}to{opacity:.9;transform:scale(1.4)}}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 40px;height:68px;display:flex;align-items:center;justify-content:space-between;background:rgba(10,6,24,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+  .nav-brand{display:flex;align-items:center;gap:10px;font-family:'Orbitron',sans-serif;font-size:15px;font-weight:900;letter-spacing:1px;}
+  .nav-brand-icon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .nav-links{display:flex;align-items:center;gap:24px;}
+  .nav-links a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:700;transition:color .2s;}
+  .nav-links a:hover{color:var(--text);}
+  .nav-btn{padding:9px 22px;background:linear-gradient(135deg,var(--purple),var(--purple2));border:none;border-radius:100px;color:#fff;font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+  .nav-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(108,60,225,.5);}
+
+  /* HERO */
+  .hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:100px 24px 60px;}
+  .hero-glow{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 60% 40% at 50% 40%,rgba(108,60,225,.25) 0%,transparent 70%),
+               radial-gradient(ellipse 40% 30% at 80% 70%,rgba(6,182,212,.12) 0%,transparent 60%);
+  }
+  .villain-orbit{position:relative;width:160px;height:160px;margin:0 auto 32px;}
+  .villain-core{width:120px;height:120px;border-radius:28px;background:linear-gradient(135deg,rgba(108,60,225,.4),rgba(6,182,212,.2));border:2px solid rgba(108,60,225,.5);display:flex;align-items:center;justify-content:center;font-size:64px;margin:20px;animation:heroFloat 3.5s ease-in-out infinite;}
+  @keyframes heroFloat{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+  .orbit-ring{position:absolute;inset:0;border-radius:50%;border:1.5px dashed rgba(108,60,225,.3);animation:spin 8s linear infinite;}
+  .orbit-dot{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--cyan);top:-6px;left:50%;margin-left:-6px;}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.3);padding:6px 16px;border-radius:100px;font-size:13px;font-weight:800;color:var(--cyan2);margin-bottom:20px;letter-spacing:.5px;}
+  .hero h1{font-family:'Orbitron',sans-serif;font-size:clamp(32px,6vw,64px);font-weight:900;line-height:1.1;margin-bottom:20px;letter-spacing:1px;}
+  .hero h1 .line2{background:linear-gradient(90deg,var(--cyan),var(--purple2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .hero-sub{font-size:clamp(15px,2vw,19px);color:var(--muted);max-width:560px;margin:0 auto 40px;line-height:1.7;}
+  .hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:60px;}
+  .btn-hero-primary{padding:16px 36px;background:linear-gradient(135deg,var(--purple),var(--purple2));border:none;border-radius:14px;color:#fff;font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+  .btn-hero-primary:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(108,60,225,.6);}
+  .btn-hero-secondary{padding:16px 36px;background:rgba(255,255,255,.06);border:1.5px solid var(--border);border-radius:14px;color:var(--text);font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;cursor:pointer;transition:all .2s;}
+  .btn-hero-secondary:hover{border-color:var(--cyan);color:var(--cyan);}
+  /* FLOATING CARDS */
+  .floating-cards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;}
+  .float-card{background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:16px;padding:14px 20px;display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;animation:cardFloat var(--cf,.4s) ease-in-out infinite alternate;}
+  @keyframes cardFloat{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+  .float-card .fc-icon{font-size:22px;}
+  .fc-val{font-size:18px;font-weight:900;}
+  .fc-label{font-size:11px;color:var(--muted);}
+
+  /* SCROLL INDICATOR */
+  .scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:700;animation:bounce2 2s infinite;}
+  @keyframes bounce2{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)}}
+  .scroll-arrow{font-size:20px;}
+
+  /* SECTION COMMON */
+  section{position:relative;z-index:1;padding:80px 24px;}
+  .section-inner{max-width:1100px;margin:0 auto;}
+  .section-label{display:inline-block;background:rgba(108,60,225,.15);border:1px solid rgba(108,60,225,.3);color:var(--purple2);font-size:12px;font-weight:800;padding:5px 14px;border-radius:100px;text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;}
+  .section-title{font-size:clamp(26px,4vw,40px);font-weight:900;margin-bottom:12px;line-height:1.2;}
+  .section-sub{font-size:16px;color:var(--muted);max-width:500px;line-height:1.7;}
+
+  /* FEATURES */
+  .features-section{background:var(--bg2);}
+  .features-header{text-align:center;margin-bottom:56px;}
+  .features-header .section-sub{margin:0 auto;}
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;}
+  .feat-card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:28px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+  .feat-card::before{content:'';position:absolute;inset:0;border-radius:22px;opacity:0;transition:opacity .3s;}
+  .feat-card:hover{transform:translateY(-6px);}
+  .feat-card.p1::before{background:radial-gradient(ellipse at top left,rgba(108,60,225,.15),transparent 60%);opacity:1;}
+  .feat-card.p2::before{background:radial-gradient(ellipse at top left,rgba(6,182,212,.12),transparent 60%);opacity:1;}
+  .feat-card.p3::before{background:radial-gradient(ellipse at top left,rgba(16,185,129,.12),transparent 60%);opacity:1;}
+  .feat-card.p4::before{background:radial-gradient(ellipse at top left,rgba(245,158,11,.12),transparent 60%);opacity:1;}
+  .feat-icon-bg{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:16px;}
+  .feat-icon-bg.purple{background:rgba(108,60,225,.2);border:1px solid rgba(108,60,225,.3);}
+  .feat-icon-bg.cyan{background:rgba(6,182,212,.15);border:1px solid rgba(6,182,212,.3);}
+  .feat-icon-bg.green{background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);}
+  .feat-icon-bg.yellow{background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);}
+  .feat-card h3{font-size:17px;font-weight:900;margin-bottom:8px;}
+  .feat-card p{font-size:14px;color:var(--muted);line-height:1.6;}
+  .feat-arrow{position:absolute;bottom:20px;right:20px;width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:16px;opacity:0;transform:translateX(-4px);transition:all .2s;}
+  .feat-card:hover .feat-arrow{opacity:1;transform:translateX(0);}
+
+  /* STORY / VILLAIN */
+  .story-section{overflow:hidden;}
+  .story-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  .story-visual{position:relative;text-align:center;}
+  .villain-big{font-size:120px;animation:villainBob 3s ease-in-out infinite;}
+  @keyframes villainBob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.04)}}
+  .villain-glow-ring{position:absolute;inset:20px;border-radius:50%;border:2px dashed rgba(239,68,68,.25);animation:spin 10s linear infinite;}
+  .villain-glow-ring2{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(108,60,225,.15);animation:spin 15s linear infinite reverse;}
+  .story-text .section-label{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3);color:#F87171;}
+  .missions-list{margin-top:28px;display:flex;flex-direction:column;gap:12px;}
+  .mission-item{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 18px;}
+  .mission-item:hover{border-color:var(--purple);}
+  .mi-icon{font-size:24px;flex-shrink:0;}
+  .mi-name{font-size:14px;font-weight:800;}
+  .mi-diff{margin-left:auto;font-size:11px;font-weight:800;padding:3px 10px;border-radius:100px;}
+  .easy{background:rgba(16,185,129,.15);color:#34D399;}
+  .medium{background:rgba(245,158,11,.15);color:#FCD34D;}
+  .hard{background:rgba(239,68,68,.15);color:#F87171;}
+
+  /* STATS */
+  .stats-section{background:var(--bg2);}
+  .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .stat-big{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:36px 28px;text-align:center;position:relative;overflow:hidden;}
+  .stat-big::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;}
+  .stat-big.s1::after{background:linear-gradient(90deg,var(--purple),var(--purple2));}
+  .stat-big.s2::after{background:linear-gradient(90deg,var(--cyan),#22D3EE);}
+  .stat-big.s3::after{background:linear-gradient(90deg,var(--red),#F97316);}
+  .stat-big-icon{font-size:36px;margin-bottom:12px;}
+  .stat-big-num{font-family:'Orbitron',sans-serif;font-size:48px;font-weight:900;margin-bottom:8px;}
+  .stat-big-num.purple{color:var(--purple2);}
+  .stat-big-num.cyan{color:var(--cyan);}
+  .stat-big-num.red{color:#F87171;}
+  .stat-big-label{font-size:15px;color:var(--muted);font-weight:700;line-height:1.5;}
+
+  /* HOW IT WORKS */
+  .steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:48px;}
+  .step-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 22px;text-align:center;position:relative;}
+  .step-num{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--purple),var(--purple2));display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:18px;font-weight:900;margin:0 auto 16px;}
+  .step-emoji{font-size:32px;margin-bottom:12px;}
+  .step-card h3{font-size:15px;font-weight:800;margin-bottom:8px;}
+  .step-card p{font-size:13px;color:var(--muted);line-height:1.6;}
+  .step-connector{display:none;}
+
+  /* LEVELS */
+  .levels-section{background:var(--bg2);}
+  .levels-row{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:48px;}
+  .level-card{border-radius:20px;padding:28px;text-align:center;border:1px solid var(--border);}
+  .level-card.l1{background:linear-gradient(135deg,rgba(16,185,129,.1),rgba(16,185,129,.03));}
+  .level-card.l2{background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(245,158,11,.03));border-color:rgba(245,158,11,.3);}
+  .level-card.l3{background:linear-gradient(135deg,rgba(108,60,225,.15),rgba(108,60,225,.03));border-color:rgba(108,60,225,.3);}
+  .level-badge-big{font-size:48px;margin-bottom:12px;}
+  .level-num{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;margin-bottom:4px;}
+  .level-num.green{color:#34D399;}
+  .level-num.yellow{color:#FCD34D;}
+  .level-num.purple{color:var(--purple2);}
+  .level-title{font-size:18px;font-weight:900;margin-bottom:8px;}
+  .level-desc{font-size:13px;color:var(--muted);}
+
+  /* CTA */
+  .cta-section{text-align:center;padding:100px 24px;}
+  .cta-glow{background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(108,60,225,.2) 0%,transparent 70%);}
+  .cta-section h2{font-family:'Orbitron',sans-serif;font-size:clamp(28px,5vw,48px);font-weight:900;margin-bottom:16px;}
+  .cta-section p{font-size:17px;color:var(--muted);margin-bottom:40px;max-width:480px;margin-left:auto;margin-right:auto;line-height:1.7;}
+  .cta-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+  /* FOOTER */
+  footer{background:var(--bg2);border-top:1px solid var(--border);padding:40px 24px;text-align:center;}
+  .footer-brand{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900;margin-bottom:8px;}
+  .footer-sub{font-size:13px;color:var(--muted);}
+  .footer-badges{display:flex;justify-content:center;gap:12px;margin-top:20px;flex-wrap:wrap;}
+  .footer-badge{font-size:12px;color:var(--muted);background:rgba(255,255,255,.04);border:1px solid var(--border);padding:5px 14px;border-radius:100px;}
+
+  @media(max-width:768px){
+    .story-grid{grid-template-columns:1fr;}
+    .stats-grid{grid-template-columns:1fr;}
+    .levels-row{grid-template-columns:1fr;}
+    .villain-big{font-size:72px;}
+    nav .nav-links{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<div class="starfield" id="starfield"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-brand-icon">🛡️</div>
+    PROTECT KIDS
+  </div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#levels">Levels</a>
+  </div>
+  <button class="nav-btn" onclick="window.location.href='frontend/login.html'">🚀 Play Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="villain-orbit">
+    <div class="orbit-ring"><div class="orbit-dot"></div></div>
+    <div class="villain-core">🛡️</div>
+  </div>
+  <div class="hero-badge">⚡ AI-Powered Cyber Safety Game</div>
+  <h1>
+    Stop Shadow Hacker.<br>
+    <span class="line2">Become a Cyber Hero!</span>
+  </h1>
+  <p class="hero-sub">
+    Learn to spot phishing scams, fake links, and online dangers through epic missions and fun challenges — designed for kids aged 8–16.
+  </p>
+  <div class="hero-btns">
+    <button class="btn-hero-primary" onclick="window.location.href='frontend/login.html'">🎮 Start Playing Free</button>
+    <button class="btn-hero-secondary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">🔍 Learn More</button>
+  </div>
+  <div class="floating-cards">
+    <div class="float-card" style="--cf:2.8s">
+      <span class="fc-icon">⚡</span>
+      <div><div class="fc-val">1,240+</div><div class="fc-label">XP Earned Daily</div></div>
+    </div>
+    <div class="float-card" style="--cf:3.4s">
+      <span class="fc-icon">🎯</span>
+      <div><div class="fc-val">500+</div><div class="fc-label">Missions Completed</div></div>
+    </div>
+    <div class="float-card" style="--cf:2.5s">
+      <span class="fc-icon">🏆</span>
+      <div><div class="fc-val">48</div><div class="fc-label">Badges to Earn</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll Down</span>
+    <span class="scroll-arrow">↓</span>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-inner">
+    <div class="features-header">
+      <div class="section-label">🎮 Core Features</div>
+      <h2 class="section-title">Everything You Need to Stay Safe Online</h2>
+      <p class="section-sub">From phishing scams to social engineering — we teach kids to recognize every type of online danger.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feat-card p1" onclick="window.location.href='frontend/simulation.html'">
+        <div class="feat-icon-bg purple">🎣</div>
+        <h3>Phishing Detection</h3>
+        <p>Identify fake links, suspicious emails, and phishing messages before they cause harm.</p>
+        <div class="feat-arrow">→</div>
+      </div>
+      <div class="feat-card p2" onclick="window.location.href='frontend/simulation.html'">
+        <div class="feat-icon-bg cyan">🎁</div>
+        <h3>Fake Rewards Trap</h3>
+        <p>Learn to resist free Robux, V-Bucks, and other too-good-to-be-true gaming reward scams.</p>
+        <div class="feat-arrow">→</div>
+      </div>
+      <div class="feat-card p3" onclick="window.location.href='frontend/simulation.html'">
+        <div class="feat-icon-bg green">🤖</div>
+        <h3>AI-Powered Coaching</h3>
+        <p>Our AI safety coach explains every scenario in simple, kid-friendly language after each mission.</p>
+        <div class="feat-arrow">→</div>
+      </div>
+      <div class="feat-card p4" onclick="window.location.href='frontend/leaderboard.html'">
+        <div class="feat-icon-bg yellow">🏆</div>
+        <h3>Badges & Leaderboard</h3>
+        <p>Earn epic badges, climb the leaderboard, and prove you are the ultimate Cyber Hero.</p>
+        <div class="feat-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY / VILLAIN -->
+<section class="story-section" id="story">
+  <div class="section-inner">
+    <div class="story-grid">
+      <div class="story-visual">
+        <div class="villain-glow-ring"></div>
+        <div class="villain-glow-ring2"></div>
+        <div class="villain-big">😈</div>
+      </div>
+      <div class="story-text">
+        <div class="section-label">⚠️ The Villain Awaits</div>
+        <h2 class="section-title">Shadow Hacker is<br>on the loose!</h2>
+        <p class="section-sub">He is attacking gaming accounts across the cyber world using phishing, fake logins, and social engineering. Only trained Cyber Heroes can stop him.</p>
+        <div class="missions-list">
+          <div class="mission-item">
+            <span class="mi-icon">🎮</span>
+            <div><div class="mi-name">The Fake Robux Trap</div></div>
+            <div class="mi-diff easy">EASY</div>
+          </div>
+          <div class="mission-item">
+            <span class="mi-icon">🔐</span>
+            <div><div class="mi-name">Fake Login Page Detective</div></div>
+            <div class="mi-diff medium">MEDIUM</div>
+          </div>
+          <div class="mission-item">
+            <span class="mi-icon">💬</span>
+            <div><div class="mi-name">Stranger Danger Chat</div></div>
+            <div class="mi-diff medium">MEDIUM</div>
+          </div>
+          <div class="mission-item">
+            <span class="mi-icon">👾</span>
+            <div><div class="mi-name">The Fake Moderator</div></div>
+            <div class="mi-diff hard">HARD</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:56px;">
+      <div class="section-label">📊 Did You Know?</div>
+      <h2 class="section-title">Online Dangers Are Real</h2>
+      <p class="section-sub" style="margin:0 auto">These numbers make it clear why cyber safety education is critical for every child.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-big s1">
+        <div class="stat-big-icon">🎣</div>
+        <div class="stat-big-num purple">90%</div>
+        <div class="stat-big-label">of all cyber attacks<br>start with phishing</div>
+      </div>
+      <div class="stat-big s2">
+        <div class="stat-big-icon">👶</div>
+        <div class="stat-big-num cyan">1M+</div>
+        <div class="stat-big-label">children are targeted<br>by online scams daily</div>
+      </div>
+      <div class="stat-big s3">
+        <div class="stat-big-icon">🔗</div>
+        <div class="stat-big-num red">60%</div>
+        <div class="stat-big-label">of kids cannot identify<br>fake or dangerous links</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:8px;">
+      <div class="section-label">🗺️ How It Works</div>
+      <h2 class="section-title">4 Simple Steps to Become a Cyber Hero</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-emoji">🔐</div>
+        <h3>Create Your Account</h3>
+        <p>Sign up as a student, and build your hero profile with a cool avatar.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-emoji">🗺️</div>
+        <h3>Choose a Mission</h3>
+        <p>Pick from Easy, Medium, or Hard missions on the Mission Board.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-emoji">🎯</div>
+        <h3>Spot the Scam</h3>
+        <p>Analyze the scenario and make the right choice — Click, Ignore, or Report!</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-emoji">🏆</div>
+        <h3>Earn XP & Badges</h3>
+        <p>Win XP points, unlock badges, and climb the leaderboard as a Cyber Hero!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section class="levels-section" id="levels">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:8px;">
+      <div class="section-label">⚡ Level System</div>
+      <h2 class="section-title">Your Journey from Rookie to Legend</h2>
+    </div>
+    <div class="levels-row">
+      <div class="level-card l1">
+        <div class="level-badge-big">🌱</div>
+        <div class="level-num green">LEVEL 1–4</div>
+        <div class="level-title">Internet Rookie</div>
+        <div class="level-desc">Just starting out! Learn the basics of phishing and fake rewards.</div>
+      </div>
+      <div class="level-card l2">
+        <div class="level-badge-big">⚡</div>
+        <div class="level-num yellow">LEVEL 5–9</div>
+        <div class="level-title">Scam Spotter</div>
+        <div class="level-desc">Getting sharp! You can identify social engineering and fake logins.</div>
+      </div>
+      <div class="level-card l3">
+        <div class="level-badge-big">🦸</div>
+        <div class="level-num purple">LEVEL 10+</div>
+        <div class="level-title">Cyber Hero</div>
+        <div class="level-desc">Ultimate defender! You can defeat any scam Shadow Hacker throws at you.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section cta-glow">
+  <div class="section-inner">
+    <div style="font-size:64px;margin-bottom:16px;animation:heroFloat 3s infinite ease-in-out">🛡️</div>
+    <h2>Ready to Defeat Shadow Hacker?</h2>
+    <p>Join thousands of young Cyber Heroes learning to stay safe online — for free, right now!</p>
+    <div class="cta-btns">
+      <button class="btn-hero-primary" onclick="window.location.href='frontend/login.html'" style="font-size:18px;padding:18px 44px">🎮 Start Playing — It's Free!</button>
+      <button class="btn-hero-secondary" onclick="window.location.href='frontend/teacher-dashboard.html'" style="font-size:15px;padding:18px 32px">👩‍🏫 Teacher Dashboard</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">🛡️ PROTECT KIDS SIMULATOR</div>
+  <div class="footer-sub">AI-Powered Cyber Safety Game for Children · NCAI Internship Project 2026</div>
+  <div class="footer-sub" style="margin-top:6px">Uswa Fatima · Hooria · Tuba · Mahnoor · Supervisor: Sir Uzair</div>
+  <div class="footer-badges">
+    <div class="footer-badge">🔒 Secure & Safe</div>
+    <div class="footer-badge">👶 Kids Friendly</div>
+    <div class="footer-badge">🏫 School Ready</div>
+    <div class="footer-badge">🌐 Works Offline</div>
+    <div class="footer-badge">🤖 AI Powered</div>
+  </div>
+</footer>
+
+<script>
+  const sf = document.getElementById('starfield');
+  for(let i=0;i<120;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const size=Math.random()*2.5+0.5;
+    s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s`;
+    sf.appendChild(s);
+  }
+
+  const obs = new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.style.opacity='1';
+        e.target.style.transform='translateY(0)';
+      }
+    });
+  },{threshold:.1});
+  document.querySelectorAll('.feat-card,.stat-big,.step-card,.level-card,.mission-item').forEach(el=>{
+    el.style.cssText+='opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s';
+    obs.observe(el);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protect Kids – Game Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #6C3CE1; --purple-light: #8B5CF6; --purple-dark: #4C1D95;
+    --cyan: #06B6D4; --green: #10B981; --yellow: #F59E0B; --red: #EF4444;
+    --orange: #F97316;
+    --bg: #0F0A1E; --bg2: #1A1035; --bg3: #251848;
+    --card: rgba(255,255,255,0.05); --border: rgba(255,255,255,0.1);
+    --text: #F0EAFF; --muted: #9D8FC0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  .bg-glow {
+    position:fixed; inset:0; pointer-events:none;
+    background: radial-gradient(ellipse at 10% 20%, rgba(108,60,225,0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 90% 80%, rgba(6,182,212,0.08) 0%, transparent 40%);
+  }
+  /* NAVBAR */
+  nav {
+    position:sticky; top:0; z-index:100;
+    background:rgba(15,10,30,0.9);
+    backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+    padding:0 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px;
+  }
+  .nav-logo { display:flex; align-items:center; gap:10px; font-family:'Orbitron',sans-serif; font-size:16px; font-weight:900; }
+  .nav-logo span { font-size:24px; }
+  .nav-right { display:flex; align-items:center; gap:16px; }
+  .xp-bar-wrap { display:flex; align-items:center; gap:8px; }
+  .xp-label { font-size:12px; color:var(--muted); font-weight:700; }
+  .xp-track { width:120px; height:8px; background:rgba(255,255,255,0.1); border-radius:100px; overflow:hidden; }
+  .xp-fill { height:100%; background:linear-gradient(90deg,var(--purple),var(--cyan)); border-radius:100px; width:65%; transition:width 0.5s; }
+  .nav-avatar {
+    width:40px; height:40px; border-radius:12px;
+    background:linear-gradient(135deg,var(--purple),var(--cyan));
+    display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer;
+  }
+  .nav-coins { display:flex; align-items:center; gap:6px; background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.3); padding:6px 12px; border-radius:100px; font-size:14px; font-weight:700; color:#FCD34D; }
+  /* LAYOUT */
+  .layout { display:grid; grid-template-columns:240px 1fr; min-height:calc(100vh - 64px); }
+  /* SIDEBAR */
+  aside {
+    background:rgba(26,16,53,0.8);
+    border-right:1px solid var(--border);
+    padding:24px 16px;
+  }
+  .player-card {
+    background:linear-gradient(135deg,rgba(108,60,225,0.3),rgba(6,182,212,0.1));
+    border:1px solid rgba(108,60,225,0.4);
+    border-radius:16px; padding:16px; margin-bottom:20px; text-align:center;
+  }
+  .player-avatar { font-size:48px; margin-bottom:8px; }
+  .player-name { font-size:16px; font-weight:800; }
+  .player-level { font-size:12px; color:var(--cyan); font-weight:700; margin-top:2px; }
+  .level-badge {
+    display:inline-block; background:rgba(6,182,212,0.2); border:1px solid var(--cyan);
+    color:var(--cyan); padding:4px 10px; border-radius:100px; font-size:11px; font-weight:800; margin-top:6px;
+  }
+  .sidebar-menu { list-style:none; }
+  .sidebar-menu li { margin-bottom:4px; }
+  .sidebar-menu a {
+    display:flex; align-items:center; gap:10px;
+    padding:10px 12px; border-radius:10px;
+    text-decoration:none; color:var(--muted); font-size:14px; font-weight:700;
+    transition:all 0.2s;
+  }
+  .sidebar-menu a:hover, .sidebar-menu a.active {
+    background:rgba(108,60,225,0.2); color:var(--text);
+  }
+  .sidebar-menu .icon { font-size:18px; }
+  .badge-row { display:flex; flex-wrap:wrap; gap:6px; margin-top:20px; }
+  .mini-badge { font-size:20px; title:'badge'; }
+  .sidebar-section { font-size:11px; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:1px; padding:16px 12px 8px; }
+  /* MAIN */
+  main { padding:28px; overflow-y:auto; }
+  /* HERO BANNER */
+  .hero-banner {
+    background:linear-gradient(135deg, rgba(76,29,149,0.6) 0%, rgba(6,182,212,0.2) 100%);
+    border:1px solid rgba(108,60,225,0.4);
+    border-radius:20px; padding:28px; margin-bottom:28px;
+    display:flex; align-items:center; justify-content:space-between;
+    position:relative; overflow:hidden;
+  }
+  .hero-banner::before {
+    content:'🕶️';
+    position:absolute; right:120px; top:50%; transform:translateY(-50%);
+    font-size:80px; opacity:0.12;
+  }
+  .hero-left h1 { font-size:24px; font-weight:900; margin-bottom:6px; }
+  .hero-left p { font-size:14px; color:var(--muted); max-width:400px; }
+  .hero-villain {
+    text-align:center;
+  }
+  .villain-img { font-size:64px; animation: float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .villain-label { font-size:12px; color:var(--red); font-weight:800; margin-top:4px; letter-spacing:1px; }
+  /* STATS */
+  .stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:28px; }
+  .stat-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:16px;
+    position:relative; overflow:hidden;
+  }
+  .stat-icon { font-size:24px; margin-bottom:8px; }
+  .stat-val { font-size:28px; font-weight:900; }
+  .stat-label { font-size:12px; color:var(--muted); font-weight:700; margin-top:2px; }
+  .stat-card.purple { border-color:rgba(108,60,225,0.4); }
+  .stat-card.cyan { border-color:rgba(6,182,212,0.4); }
+  .stat-card.green { border-color:rgba(16,185,129,0.4); }
+  .stat-card.yellow { border-color:rgba(245,158,11,0.4); }
+  /* MISSIONS */
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .section-title { font-size:18px; font-weight:900; }
+  .section-sub { font-size:13px; color:var(--muted); }
+  .btn-sm { padding:8px 16px; border-radius:100px; border:1px solid var(--border); background:transparent; color:var(--muted); font-family:'Nunito',sans-serif; font-size:12px; font-weight:700; cursor:pointer; transition:all 0.2s; }
+  .btn-sm:hover { border-color:var(--purple); color:var(--text); }
+  .missions-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-bottom:28px; }
+  .mission-card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:20px; padding:20px; cursor:pointer;
+    transition:all 0.25s; position:relative; overflow:hidden;
+  }
+  .mission-card:hover { transform:translateY(-4px); border-color:var(--purple); }
+  .mission-card:hover .btn-start { background:var(--purple); color:white; }
+  .mission-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:12px; }
+  .mission-emoji { font-size:36px; }
+  .diff-badge { padding:4px 10px; border-radius:100px; font-size:11px; font-weight:800; }
+  .diff-easy { background:rgba(16,185,129,0.2); color:#34D399; border:1px solid rgba(16,185,129,0.3); }
+  .diff-medium { background:rgba(245,158,11,0.2); color:#FCD34D; border:1px solid rgba(245,158,11,0.3); }
+  .diff-hard { background:rgba(239,68,68,0.2); color:#F87171; border:1px solid rgba(239,68,68,0.3); }
+  .diff-expert { background:rgba(108,60,225,0.2); color:#A78BFA; border:1px solid rgba(108,60,225,0.3); }
+  .mission-title { font-size:16px; font-weight:800; margin-bottom:6px; }
+  .mission-desc { font-size:13px; color:var(--muted); line-height:1.5; margin-bottom:14px; }
+  .mission-footer { display:flex; align-items:center; justify-content:space-between; }
+  .xp-reward { font-size:13px; font-weight:700; color:var(--yellow); }
+  .btn-start {
+    padding:8px 16px; border-radius:10px; border:1.5px solid var(--purple);
+    background:transparent; color:var(--purple-light); font-family:'Nunito',sans-serif;
+    font-size:13px; font-weight:800; cursor:pointer; transition:all 0.2s;
+  }
+  .mission-locked { opacity:0.5; pointer-events:none; }
+  .lock-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:32px; background:rgba(0,0,0,0.4); border-radius:20px; }
+  /* PROGRESS */
+  .progress-bar-wrap { margin-top:10px; }
+  .progress-bar { height:6px; background:rgba(255,255,255,0.08); border-radius:100px; overflow:hidden; }
+  .progress-fill { height:100%; border-radius:100px; transition:width 0.5s; }
+  .progress-fill.purple { background:linear-gradient(90deg,var(--purple),var(--purple-light)); }
+  .progress-fill.green { background:var(--green); }
+  .progress-fill.yellow { background:var(--yellow); }
+  /* LEADERBOARD MINI */
+  .leaderboard-mini {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:20px; padding:20px;
+  }
+  .lb-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+  .lb-row:last-child { border-bottom:none; }
+  .lb-rank { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900; }
+  .lb-rank.gold { background:rgba(245,158,11,0.2); color:#FCD34D; }
+  .lb-rank.silver { background:rgba(156,163,175,0.2); color:#D1D5DB; }
+  .lb-rank.bronze { background:rgba(180,83,9,0.2); color:#FCA97A; }
+  .lb-rank.other { background:rgba(255,255,255,0.05); color:var(--muted); }
+  .lb-name { flex:1; font-size:14px; font-weight:700; }
+  .lb-score { font-size:14px; font-weight:800; color:var(--cyan); }
+  .lb-avatar { font-size:20px; }
+  /* BOTTOM GRID */
+  .bottom-grid { display:grid; grid-template-columns:1fr 280px; gap:16px; }
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<nav>
+  <div class="nav-logo"><span>🛡️</span> PROTECT KIDS</div>
+  <div class="nav-right">
+    <div class="xp-bar-wrap">
+      <div class="xp-label">XP 650/1000</div>
+      <div class="xp-track"><div class="xp-fill"></div></div>
+    </div>
+    <div class="nav-coins">🪙 1,240</div>
+    <div class="nav-avatar">😊</div>
+  </div>
+</nav>
+<div class="layout">
+  <aside>
+    <div class="player-card">
+      <div class="player-avatar">😊</div>
+      <div class="player-name">Hooria</div>
+      <div class="player-level">Cyber Hero in Training</div>
+      <div class="level-badge">⚡ Level 7</div>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a href="game.html" class="active"><span class="icon">🗺️</span> Mission Board</a></li>
+      <li><a href="simulation.html"><span class="icon">🎯</span> Play Simulation</a></li>
+      <li><a href="leaderboard.html"><span class="icon">🏆</span> Leaderboard</a></li>
+      <li><a href="#"><span class="icon">🎖️</span> My Badges</a></li>
+      <li><a href="#"><span class="icon">📊</span> My Progress</a></li>
+    </ul>
+    <div class="sidebar-section">My Badges</div>
+    <div class="badge-row">
+      <span class="mini-badge" title="Link Detective">🔍</span>
+      <span class="mini-badge" title="Phishing Hunter">🎣</span>
+      <span class="mini-badge" title="Social Shield">🛡️</span>
+      <span class="mini-badge" title="Quick Thinker">⚡</span>
+      <span class="mini-badge" title="Beginner Hero">🦸</span>
+    </div>
+    <div class="sidebar-section">Quick Stats</div>
+    <div style="padding:0 12px">
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px;">Missions Completed</div>
+      <div class="progress-bar-wrap"><div class="progress-bar"><div class="progress-fill purple" style="width:60%"></div></div></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;text-align:right">12/20</div>
+      <div style="font-size:13px;color:var(--muted);margin:12px 0 6px;">Accuracy Rate</div>
+      <div class="progress-bar-wrap"><div class="progress-bar"><div class="progress-fill green" style="width:82%"></div></div></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;text-align:right">82%</div>
+    </div>
+  </aside>
+  <main>
+    <div class="hero-banner">
+      <div class="hero-left">
+        <h1>🚀 Welcome Back, Hooria!</h1>
+        <p>Shadow Hacker is on the loose! Complete missions to protect the cyber world. You are <strong>Level 7 – Cyber Hero</strong> and getting stronger every day.</p>
+      </div>
+      <div class="hero-villain">
+        <div class="villain-img">😈</div>
+        <div class="villain-label">SHADOW HACKER ALERT!</div>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card purple">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-val">650</div>
+        <div class="stat-label">XP Points</div>
+      </div>
+      <div class="stat-card cyan">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-val">12</div>
+        <div class="stat-label">Missions Done</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-val">82%</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-val">5</div>
+        <div class="stat-label">Day Streak</div>
+      </div>
+    </div>
+    <div class="section-header">
+      <div>
+        <div class="section-title">🗺️ Active Missions</div>
+        <div class="section-sub">Choose your next challenge and defeat Shadow Hacker!</div>
+      </div>
+      <button class="btn-sm" onclick="window.location.href='simulation.html'">View All →</button>
+    </div>
+    <div class="missions-grid">
+      <div class="mission-card" onclick="window.location.href='fake-links-game.html'" style="border-color:rgba(6,182,212,0.4);">
+        <div class="mission-top">
+          <div class="mission-emoji">🔗</div>
+          <div class="diff-badge diff-easy">EASY</div>
+        </div>
+        <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(6,182,212,0.15);border:1px solid rgba(6,182,212,0.3);padding:3px 10px;border-radius:100px;font-size:11px;font-weight:800;color:#67E8F9;margin-bottom:8px;">🆕 NEW GAME</div>
+        <div class="mission-title">🔗 Fake Links Detection Game</div>
+        <div class="mission-desc">Shadow Hacker has hidden dangerous fake links everywhere! Learn to spot real vs fake URLs — one wrong click and your account is stolen! Can you tell the difference?</div>
+        <div class="mission-footer">
+          <div class="xp-reward">⚡ +75 XP</div>
+          <button class="btn-start" style="border-color:var(--cyan);color:var(--cyan);">Play Now →</button>
+        </div>
+      </div>
+      <div class="mission-card" onclick="window.location.href='simulation.html'">
+        <div class="mission-top">
+          <div class="mission-emoji">🔐</div>
+          <div class="diff-badge diff-medium">MEDIUM</div>
+        </div>
+        <div class="mission-title">Fake Login Page Detective</div>
+        <div class="mission-desc">Shadow Hacker created a fake Minecraft login page. Detect the warning signs and protect your friends' passwords!</div>
+        <div class="mission-footer">
+          <div class="xp-reward">⚡ +100 XP</div>
+          <button class="btn-start">Start Mission →</button>
+        </div>
+      </div>
+      <div class="mission-card" onclick="window.location.href='simulation.html'">
+        <div class="mission-top">
+          <div class="mission-emoji">💬</div>
+          <div class="diff-badge diff-medium">MEDIUM</div>
+        </div>
+        <div class="mission-title">Stranger Danger Chat</div>
+        <div class="mission-desc">A mysterious player is trying to get your personal information through chat. Don't fall for social engineering!</div>
+        <div class="mission-footer">
+          <div class="xp-reward">⚡ +100 XP</div>
+          <button class="btn-start">Start Mission →</button>
+        </div>
+      </div>
+      <div class="mission-card mission-locked">
+        <div class="lock-overlay">🔒</div>
+        <div class="mission-top">
+          <div class="mission-emoji">🎁</div>
+          <div class="diff-badge diff-hard">HARD</div>
+        </div>
+        <div class="mission-title">The Ultimate Giveaway Scam</div>
+        <div class="mission-desc">Multiple fake prize notifications are flooding in. Filter real from fake under time pressure!</div>
+        <div class="mission-footer">
+          <div class="xp-reward">⚡ +200 XP</div>
+          <button class="btn-start">Locked</button>
+        </div>
+      </div>
+    </div>
+    <div class="bottom-grid">
+      <div>
+        <div class="section-header">
+          <div class="section-title">🏆 Leaderboard</div>
+          <a href="leaderboard.html" style="font-size:13px;color:var(--cyan);text-decoration:none;font-weight:700">View Full →</a>
+        </div>
+        <div class="leaderboard-mini">
+          <div class="lb-row">
+            <div class="lb-rank gold">🥇</div>
+            <div class="lb-avatar">👧</div>
+            <div class="lb-name">Uswa Fatima</div>
+            <div class="lb-score">2,450 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank silver">🥈</div>
+            <div class="lb-avatar">👦</div>
+            <div class="lb-name">Ahmed K.</div>
+            <div class="lb-score">2,100 XP</div>
+          </div>
+          <div class="lb-row" style="background:rgba(108,60,225,0.1);border-radius:10px;padding:10px">
+            <div class="lb-rank gold" style="background:rgba(108,60,225,0.3);color:var(--purple-light)">7</div>
+            <div class="lb-avatar">😊</div>
+            <div class="lb-name" style="color:var(--purple-light)">Hooria (You)</div>
+            <div class="lb-score">650 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank bronze">🥉</div>
+            <div class="lb-avatar">👧</div>
+            <div class="lb-name">Sara M.</div>
+            <div class="lb-score">1,890 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-rank other">4</div>
+            <div class="lb-avatar">👦</div>
+            <div class="lb-name">Bilal A.</div>
+            <div class="lb-score">1,650 XP</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-header">
+          <div class="section-title">📚 Cyber Tips</div>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px">
+          <div style="font-size:13px;font-weight:800;color:var(--yellow);margin-bottom:12px">⚠️ Today's Safety Tip</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.7">Never share your password with anyone — not even your best friend online! Real games never ask for your password through chat messages.</div>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+            <div style="font-size:13px;font-weight:800;color:var(--green);margin-bottom:8px">✅ Remember:</div>
+            <div style="font-size:13px;color:var(--muted);margin-bottom:6px">• HTTPS = Safer website</div>
+            <div style="font-size:13px;color:var(--muted);margin-bottom:6px">• Weird URLs = Danger!</div>
+            <div style="font-size:13px;color:var(--muted)">• Too good = Fake scam!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
+ 

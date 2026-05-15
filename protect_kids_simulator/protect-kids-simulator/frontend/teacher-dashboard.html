@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protect Kids – Teacher Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple:#6C3CE1; --purple-light:#8B5CF6; --cyan:#06B6D4;
+    --green:#10B981; --yellow:#F59E0B; --red:#EF4444;
+    --bg:#060D18; --bg2:#0D1624; --card:rgba(255,255,255,0.04);
+    --border:rgba(255,255,255,0.07); --text:#E8F0FE; --muted:#7A8BA8;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; }
+  aside { width:250px; background:var(--bg2); border-right:1px solid var(--border); padding:24px 16px; display:flex; flex-direction:column; min-height:100vh; }
+  .logo { display:flex; align-items:center; gap:10px; font-family:'Orbitron',sans-serif; font-size:14px; font-weight:900; margin-bottom:28px; padding:0 8px; }
+  .logo span { font-size:22px; }
+  .teacher-card { background:rgba(6,182,212,0.08); border:1px solid rgba(6,182,212,0.2); border-radius:14px; padding:14px; margin-bottom:28px; display:flex; align-items:center; gap:10px; }
+  .teacher-avatar { width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--cyan),var(--purple)); display:flex; align-items:center; justify-content:center; font-size:20px; }
+  .teacher-name { font-size:14px; font-weight:800; }
+  .teacher-role { font-size:11px; color:var(--muted); }
+  .nav-section { font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:1px; padding:0 8px; margin:12px 0 6px; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; color:var(--muted); font-size:13px; font-weight:700; margin-bottom:2px; cursor:pointer; border:none; background:transparent; font-family:'Nunito',sans-serif; width:100%; transition:all 0.2s; }
+  .nav-item.active, .nav-item:hover { background:rgba(108,60,225,0.15); color:var(--text); }
+  .nav-icon { font-size:16px; }
+  .sidebar-bottom { margin-top:auto; }
+  .main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  .topbar { padding:18px 28px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--bg2); }
+  .topbar h2 { font-size:18px; font-weight:900; }
+  .topbar p { font-size:12px; color:var(--muted); }
+  .topbar-right { display:flex; gap:10px; }
+  .btn-outline { padding:8px 16px; border:1px solid var(--border); border-radius:10px; background:transparent; color:var(--muted); font-family:'Nunito',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.2s; }
+  .btn-outline:hover { border-color:var(--purple); color:var(--text); }
+  .btn-primary { padding:8px 16px; border:none; border-radius:10px; background:var(--purple); color:white; font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; cursor:pointer; }
+  .content { padding:24px 28px; overflow-y:auto; flex:1; }
+  /* CLASS SELECTOR */
+  .class-row { display:flex; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
+  .class-tag { padding:6px 14px; border-radius:100px; border:1.5px solid var(--border); font-size:13px; font-weight:700; color:var(--muted); cursor:pointer; transition:all 0.2s; }
+  .class-tag.active { border-color:var(--cyan); color:var(--cyan); background:rgba(6,182,212,0.1); }
+  .class-tag:hover:not(.active) { border-color:var(--purple-light); color:var(--text); }
+  /* STATS */
+  .stats-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:24px; }
+  .sc { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+  .sc-icon { font-size:20px; margin-bottom:8px; }
+  .sc-val { font-size:24px; font-weight:900; }
+  .sc-label { font-size:11px; color:var(--muted); font-weight:700; margin-top:2px; }
+  /* CLASS TABLE */
+  .table-card { background:var(--card); border:1px solid var(--border); border-radius:18px; overflow:hidden; margin-bottom:24px; }
+  .table-header-row { display:flex; align-items:center; padding:12px 20px; border-bottom:1px solid var(--border); background:rgba(255,255,255,0.02); }
+  .th { font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; }
+  .th.name { flex:2; }
+  .th.score, .th.missions, .th.accuracy, .th.risk, .th.streak { flex:1; text-align:center; }
+  .student-row { display:flex; align-items:center; padding:14px 20px; border-bottom:1px solid rgba(255,255,255,0.03); transition:background 0.2s; }
+  .student-row:last-child { border-bottom:none; }
+  .student-row:hover { background:rgba(255,255,255,0.02); }
+  .student-col { flex:1; text-align:center; font-size:13px; font-weight:700; }
+  .student-col.name { flex:2; display:flex; align-items:center; gap:10px; text-align:left; }
+  .stu-avatar { width:32px; height:32px; border-radius:8px; background:rgba(108,60,225,0.2); display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .stu-name { font-size:14px; font-weight:800; }
+  .stu-level { font-size:11px; color:var(--muted); }
+  .risk-pill { display:inline-block; padding:3px 10px; border-radius:100px; font-size:11px; font-weight:800; }
+  .risk-low { background:rgba(16,185,129,0.15); color:#34D399; }
+  .risk-mid { background:rgba(245,158,11,0.15); color:#FCD34D; }
+  .risk-high { background:rgba(239,68,68,0.15); color:#F87171; }
+  /* BOTTOM SECTIONS */
+  .bottom-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .section-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:20px; }
+  .section-title { font-size:15px; font-weight:900; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+  .topic-row { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .topic-label { font-size:13px; font-weight:700; flex:1; }
+  .topic-bar { flex:2; height:8px; background:rgba(255,255,255,0.06); border-radius:100px; overflow:hidden; }
+  .topic-fill { height:100%; border-radius:100px; }
+  .topic-fill.high { background:var(--green); }
+  .topic-fill.mid { background:var(--yellow); }
+  .topic-fill.low { background:var(--red); }
+  .topic-pct { font-size:12px; font-weight:800; width:32px; text-align:right; }
+  .topic-pct.high { color:var(--green); }
+  .topic-pct.mid { color:var(--yellow); }
+  .topic-pct.low { color:var(--red); }
+  /* RECOMMENDATIONS */
+  .rec-item { display:flex; align-items:flex-start; gap:10px; padding:12px; border-radius:10px; margin-bottom:8px; }
+  .rec-item.warn { background:rgba(245,158,11,0.06); border:1px solid rgba(245,158,11,0.15); }
+  .rec-item.info { background:rgba(108,60,225,0.06); border:1px solid rgba(108,60,225,0.15); }
+  .rec-item.good { background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.15); }
+  .rec-icon { font-size:18px; }
+  .rec-text { font-size:12px; color:var(--muted); line-height:1.6; }
+  .rec-text strong { color:var(--text); }
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo"><span>🛡️</span> PROTECT KIDS</div>
+  <div class="teacher-card">
+    <div class="teacher-avatar">👩‍🏫</div>
+    <div>
+      <div class="teacher-name">Sir Uzair</div>
+      <div class="teacher-role">Teacher / Admin</div>
+    </div>
+  </div>
+  <div class="nav-section">Classroom</div>
+  <button class="nav-item active"><span class="nav-icon">📊</span> Overview</button>
+  <button class="nav-item"><span class="nav-icon">👩‍🎓</span> Students</button>
+  <button class="nav-item"><span class="nav-icon">📋</span> Assignments</button>
+  <button class="nav-item"><span class="nav-icon">🏆</span> Class Leaderboard</button>
+  <div class="nav-section">Analytics</div>
+  <button class="nav-item"><span class="nav-icon">📈</span> Performance Reports</button>
+  <button class="nav-item"><span class="nav-icon">⚠️</span> Risk Analysis</button>
+  <button class="nav-item"><span class="nav-icon">💡</span> Topic Analysis</button>
+  <div class="nav-section">Settings</div>
+  <button class="nav-item"><span class="nav-icon">🎯</span> Manage Missions</button>
+  <button class="nav-item"><span class="nav-icon">⚙️</span> Class Settings</button>
+  <div class="sidebar-bottom">
+    <button class="nav-item" style="color:var(--red)"><span class="nav-icon">🚪</span> Logout</button>
+  </div>
+</aside>
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h2>Teacher Dashboard 👩‍🏫</h2>
+      <p>Class cybersecurity awareness analytics — NCAI BS Cybersecurity Programme</p>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-outline">📥 Export Report</button>
+      <button class="btn-primary">+ Assign Mission</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="class-row">
+      <span style="font-size:13px;font-weight:700;color:var(--muted)">Class:</span>
+      <div class="class-tag active">🏫 CS-6A (24 students)</div>
+      <div class="class-tag">🏫 CS-6B (22 students)</div>
+      <div class="class-tag">🏫 CS-7A (20 students)</div>
+      <div class="class-tag" style="border-style:dashed">+ Add Class</div>
+    </div>
+    <div class="stats-grid">
+      <div class="sc"><div class="sc-icon">👩‍🎓</div><div class="sc-val">24</div><div class="sc-label">Total Students</div></div>
+      <div class="sc"><div class="sc-icon">✅</div><div class="sc-val">74%</div><div class="sc-label">Class Avg Score</div></div>
+      <div class="sc"><div class="sc-icon">🎯</div><div class="sc-val">248</div><div class="sc-label">Missions Completed</div></div>
+      <div class="sc"><div class="sc-icon" style="color:var(--red)">⚠️</div><div class="sc-val" style="color:var(--yellow)">6</div><div class="sc-label">High-Risk Students</div></div>
+      <div class="sc"><div class="sc-icon">🔥</div><div class="sc-val">18</div><div class="sc-label">Active This Week</div></div>
+    </div>
+    <!-- STUDENT TABLE -->
+    <div class="table-card">
+      <div class="table-header-row">
+        <div class="th name">Student</div>
+        <div class="th score">XP Score</div>
+        <div class="th missions">Missions</div>
+        <div class="th accuracy">Accuracy</div>
+        <div class="th risk">Risk Level</div>
+        <div class="th streak">Streak</div>
+      </div>
+      <div class="student-row">
+        <div class="student-col name"><div class="stu-avatar">👧</div><div><div class="stu-name">Uswa Fatima</div><div class="stu-level">Level 12</div></div></div>
+        <div class="student-col" style="color:var(--cyan)">2,450</div>
+        <div class="student-col">20/20</div>
+        <div class="student-col" style="color:var(--green)">95%</div>
+        <div class="student-col"><span class="risk-pill risk-low">🟢 Low</span></div>
+        <div class="student-col">🔥 12d</div>
+      </div>
+      <div class="student-row">
+        <div class="student-col name"><div class="stu-avatar">👦</div><div><div class="stu-name">Ahmed K.</div><div class="stu-level">Level 10</div></div></div>
+        <div class="student-col" style="color:var(--cyan)">2,100</div>
+        <div class="student-col">18/20</div>
+        <div class="student-col" style="color:var(--green)">88%</div>
+        <div class="student-col"><span class="risk-pill risk-low">🟢 Low</span></div>
+        <div class="student-col">🔥 8d</div>
+      </div>
+      <div class="student-row">
+        <div class="student-col name"><div class="stu-avatar">😊</div><div><div class="stu-name">Hooria</div><div class="stu-level">Level 7</div></div></div>
+        <div class="student-col" style="color:var(--cyan)">650</div>
+        <div class="student-col">12/20</div>
+        <div class="student-col" style="color:var(--yellow)">82%</div>
+        <div class="student-col"><span class="risk-pill risk-mid">🟡 Moderate</span></div>
+        <div class="student-col">🔥 5d</div>
+      </div>
+      <div class="student-row">
+        <div class="student-col name"><div class="stu-avatar">👧</div><div><div class="stu-name">Tuba N.</div><div class="stu-level">Level 8</div></div></div>
+        <div class="student-col" style="color:var(--cyan)">1,500</div>
+        <div class="student-col">13/20</div>
+        <div class="student-col" style="color:var(--green)">85%</div>
+        <div class="student-col"><span class="risk-pill risk-low">🟢 Low</span></div>
+        <div class="student-col">🔥 7d</div>
+      </div>
+      <div class="student-row">
+        <div class="student-col name"><div class="stu-avatar">👧</div><div><div class="stu-name">Mahnoor S.</div><div class="stu-level">Level 6</div></div></div>
+        <div class="student-col" style="color:var(--cyan)">550</div>
+        <div class="student-col">8/20</div>
+        <div class="student-col" style="color:var(--yellow)">70%</div>
+        <div class="student-col"><span class="risk-pill risk-mid">🟡 Moderate</span></div>
+        <div class="student-col">3d</div>
+      </div>
+      <div class="student-row">
+        <div class="student-col name"><div class="stu-avatar">👦</div><div><div class="stu-name">Zain K.</div><div class="stu-level">Level 3</div></div></div>
+        <div class="student-col" style="color:var(--cyan)">200</div>
+        <div class="student-col">4/20</div>
+        <div class="student-col" style="color:var(--red)">42%</div>
+        <div class="student-col"><span class="risk-pill risk-high">🔴 High</span></div>
+        <div class="student-col" style="color:var(--muted)">1d</div>
+      </div>
+      <div style="padding:14px 20px;text-align:center;color:var(--muted);font-size:13px;font-weight:700">+ 18 more students · <a href="#" style="color:var(--cyan);text-decoration:none">View All</a></div>
+    </div>
+    <!-- BOTTOM SECTIONS -->
+    <div class="bottom-grid">
+      <div class="section-card">
+        <div class="section-title">📊 Class Performance by Topic</div>
+        <div class="topic-row">
+          <div class="topic-label">🎣 Phishing</div>
+          <div class="topic-bar"><div class="topic-fill high" style="width:88%"></div></div>
+          <div class="topic-pct high">88%</div>
+        </div>
+        <div class="topic-row">
+          <div class="topic-label">🎁 Fake Rewards</div>
+          <div class="topic-bar"><div class="topic-fill high" style="width:84%"></div></div>
+          <div class="topic-pct high">84%</div>
+        </div>
+        <div class="topic-row">
+          <div class="topic-label">🔐 Fake Logins</div>
+          <div class="topic-bar"><div class="topic-fill mid" style="width:70%"></div></div>
+          <div class="topic-pct mid">70%</div>
+        </div>
+        <div class="topic-row">
+          <div class="topic-label">🌐 URL Safety</div>
+          <div class="topic-bar"><div class="topic-fill mid" style="width:65%"></div></div>
+          <div class="topic-pct mid">65%</div>
+        </div>
+        <div class="topic-row">
+          <div class="topic-label">💬 Social Engineering</div>
+          <div class="topic-bar"><div class="topic-fill low" style="width:48%"></div></div>
+          <div class="topic-pct low">48%</div>
+        </div>
+        <div class="topic-row">
+          <div class="topic-label">👾 Fake Moderators</div>
+          <div class="topic-bar"><div class="topic-fill low" style="width:52%"></div></div>
+          <div class="topic-pct low">52%</div>
+        </div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">💡 Teacher Recommendations</div>
+        <div class="rec-item warn">
+          <div class="rec-icon">⚠️</div>
+          <div class="rec-text"><strong>Assign Social Engineering missions</strong> to the whole class — 48% class average is below the 70% target. Schedule a 15-min awareness session.</div>
+        </div>
+        <div class="rec-item warn">
+          <div class="rec-icon">🔴</div>
+          <div class="rec-text"><strong>6 high-risk students identified</strong> (including Zain K.) who scored below 50% on URL safety. Consider one-on-one sessions.</div>
+        </div>
+        <div class="rec-item info">
+          <div class="rec-icon">📋</div>
+          <div class="rec-text"><strong>Assign "Fake Login Page" missions</strong> as homework — class average is 70%, but target is 85%. This topic needs more practice.</div>
+        </div>
+        <div class="rec-item good">
+          <div class="rec-icon">🌟</div>
+          <div class="rec-text"><strong>Phishing awareness is excellent!</strong> Class average 88% — above national target. Uswa Fatima leads with 95% accuracy.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

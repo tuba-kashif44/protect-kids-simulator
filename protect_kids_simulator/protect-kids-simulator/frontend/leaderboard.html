@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protect Kids – Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple:#6C3CE1; --purple-light:#8B5CF6; --cyan:#06B6D4;
+    --green:#10B981; --yellow:#F59E0B; --red:#EF4444;
+    --bg:#0F0A1E; --card:rgba(255,255,255,0.05); --border:rgba(255,255,255,0.1);
+    --text:#F0EAFF; --muted:#9D8FC0;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+  .bg-glow { position:fixed; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at 50% 0%,rgba(245,158,11,0.1) 0%,transparent 50%);
+  }
+  nav { position:sticky;top:0;z-index:100;background:rgba(15,10,30,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:64px; }
+  .nav-logo { display:flex;align-items:center;gap:10px;font-family:'Orbitron',sans-serif;font-size:16px;font-weight:900; }
+  .nav-logo span { font-size:24px; }
+  .nav-back { display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;font-weight:700;text-decoration:none;padding:8px 16px;border-radius:10px;border:1px solid var(--border);transition:all 0.2s; }
+  .nav-back:hover { color:var(--text);border-color:var(--purple); }
+  .main-wrap { max-width:800px; margin:0 auto; padding:40px 24px; }
+  .page-title { text-align:center; margin-bottom:40px; }
+  .page-title h1 { font-family:'Orbitron',sans-serif; font-size:28px; font-weight:900; margin-bottom:8px; }
+  .page-title p { color:var(--muted); font-size:15px; }
+  /* TOP 3 PODIUM */
+  .podium { display:flex; align-items:flex-end; justify-content:center; gap:16px; margin-bottom:40px; }
+  .podium-item { text-align:center; width:140px; }
+  .podium-block { border-radius:12px 12px 0 0; display:flex; align-items:center; justify-content:center; }
+  .podium-block.first { height:100px; background:linear-gradient(180deg,rgba(245,158,11,0.3),rgba(245,158,11,0.1)); border:1px solid rgba(245,158,11,0.4); border-bottom:none; }
+  .podium-block.second { height:70px; background:linear-gradient(180deg,rgba(156,163,175,0.2),rgba(156,163,175,0.05)); border:1px solid rgba(156,163,175,0.3); border-bottom:none; }
+  .podium-block.third { height:50px; background:linear-gradient(180deg,rgba(180,83,9,0.2),rgba(180,83,9,0.05)); border:1px solid rgba(180,83,9,0.3); border-bottom:none; }
+  .podium-avatar { font-size:36px; }
+  .podium-info { padding:12px 8px 4px; }
+  .podium-name { font-size:14px; font-weight:800; }
+  .podium-xp { font-size:13px; font-weight:700; margin-top:2px; }
+  .podium-xp.gold { color:#FCD34D; }
+  .podium-xp.silver { color:#D1D5DB; }
+  .podium-xp.bronze { color:#FCA97A; }
+  .medal { font-size:28px; margin-bottom:8px; }
+  /* FILTER TABS */
+  .filter-tabs { display:flex; gap:8px; margin-bottom:24px; }
+  .ftab { padding:8px 18px; border-radius:100px; border:1.5px solid var(--border); background:transparent; color:var(--muted); font-family:'Nunito',sans-serif; font-size:13px; font-weight:800; cursor:pointer; transition:all 0.2s; }
+  .ftab.active { border-color:var(--purple); background:rgba(108,60,225,0.2); color:var(--text); }
+  .ftab:hover:not(.active) { border-color:var(--purple-light); color:var(--text); }
+  /* LEADERBOARD TABLE */
+  .lb-table { background:var(--card); border:1px solid var(--border); border-radius:20px; overflow:hidden; }
+  .lb-row { display:flex; align-items:center; gap:16px; padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.05); transition:background 0.2s; }
+  .lb-row:last-child { border-bottom:none; }
+  .lb-row:hover { background:rgba(255,255,255,0.03); }
+  .lb-row.you { background:rgba(108,60,225,0.1); border-left:3px solid var(--purple); }
+  .lb-rank-num { width:36px; text-align:center; font-size:15px; font-weight:900; color:var(--muted); font-family:'Orbitron',sans-serif; }
+  .lb-rank-num.r1 { color:#FCD34D; }
+  .lb-rank-num.r2 { color:#D1D5DB; }
+  .lb-rank-num.r3 { color:#FCA97A; }
+  .lb-avatar-circle { width:44px; height:44px; border-radius:12px; background:rgba(108,60,225,0.2); display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .lb-info { flex:1; }
+  .lb-name { font-size:15px; font-weight:800; }
+  .lb-level { font-size:12px; color:var(--muted); font-weight:700; margin-top:2px; }
+  .lb-badges { display:flex; gap:4px; }
+  .lb-badge { font-size:16px; }
+  .lb-xp { font-size:18px; font-weight:900; color:var(--cyan); font-family:'Orbitron',sans-serif; }
+  .lb-missions { font-size:12px; color:var(--muted); font-weight:700; text-align:right; margin-top:2px; }
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<nav>
+  <div class="nav-logo"><span>🛡️</span> PROTECT KIDS</div>
+  <a href="game.html" class="nav-back">← Mission Board</a>
+</nav>
+<div class="main-wrap">
+  <div class="page-title">
+    <h1>🏆 LEADERBOARD</h1>
+    <p>Top Cyber Heroes defeating Shadow Hacker's army!</p>
+  </div>
+  <div class="podium">
+    <div class="podium-item">
+      <div class="medal">🥈</div>
+      <div class="podium-avatar">👦</div>
+      <div class="podium-block second"></div>
+      <div class="podium-info">
+        <div class="podium-name">Ahmed K.</div>
+        <div class="podium-xp silver">2,100 XP</div>
+      </div>
+    </div>
+    <div class="podium-item">
+      <div class="medal">🥇</div>
+      <div class="podium-avatar">👧</div>
+      <div class="podium-block first"></div>
+      <div class="podium-info">
+        <div class="podium-name">Uswa Fatima</div>
+        <div class="podium-xp gold">2,450 XP</div>
+      </div>
+    </div>
+    <div class="podium-item">
+      <div class="medal">🥉</div>
+      <div class="podium-avatar">👧</div>
+      <div class="podium-block third"></div>
+      <div class="podium-info">
+        <div class="podium-name">Sara M.</div>
+        <div class="podium-xp bronze">1,890 XP</div>
+      </div>
+    </div>
+  </div>
+  <div class="filter-tabs">
+    <button class="ftab active">🌍 All Time</button>
+    <button class="ftab">📅 This Week</button>
+    <button class="ftab">🏫 My Class</button>
+  </div>
+  <div class="lb-table">
+    <div class="lb-row">
+      <div class="lb-rank-num r1">1</div>
+      <div class="lb-avatar-circle">👧</div>
+      <div class="lb-info"><div class="lb-name">Uswa Fatima</div><div class="lb-level">⚡ Level 12 – Cyber Master</div></div>
+      <div class="lb-badges"><span class="lb-badge">🔍</span><span class="lb-badge">🎣</span><span class="lb-badge">🛡️</span><span class="lb-badge">🏆</span></div>
+      <div><div class="lb-xp">2,450</div><div class="lb-missions">20 missions</div></div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank-num r2">2</div>
+      <div class="lb-avatar-circle">👦</div>
+      <div class="lb-info"><div class="lb-name">Ahmed K.</div><div class="lb-level">⚡ Level 10 – Cyber Hero</div></div>
+      <div class="lb-badges"><span class="lb-badge">🔍</span><span class="lb-badge">🎣</span><span class="lb-badge">🛡️</span></div>
+      <div><div class="lb-xp">2,100</div><div class="lb-missions">18 missions</div></div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank-num r3">3</div>
+      <div class="lb-avatar-circle">👧</div>
+      <div class="lb-info"><div class="lb-name">Sara M.</div><div class="lb-level">⚡ Level 9 – Scam Spotter</div></div>
+      <div class="lb-badges"><span class="lb-badge">🔍</span><span class="lb-badge">🎣</span></div>
+      <div><div class="lb-xp">1,890</div><div class="lb-missions">16 missions</div></div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank-num" style="color:var(--muted)">4</div>
+      <div class="lb-avatar-circle">👦</div>
+      <div class="lb-info"><div class="lb-name">Bilal A.</div><div class="lb-level">⚡ Level 8 – Scam Spotter</div></div>
+      <div class="lb-badges"><span class="lb-badge">🔍</span></div>
+      <div><div class="lb-xp">1,650</div><div class="lb-missions">14 missions</div></div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank-num" style="color:var(--muted)">5</div>
+      <div class="lb-avatar-circle">👧</div>
+      <div class="lb-info"><div class="lb-name">Tuba N.</div><div class="lb-level">⚡ Level 8 – Scam Spotter</div></div>
+      <div class="lb-badges"><span class="lb-badge">🔍</span><span class="lb-badge">🛡️</span></div>
+      <div><div class="lb-xp">1,500</div><div class="lb-missions">13 missions</div></div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank-num" style="color:var(--muted)">6</div>
+      <div class="lb-avatar-circle">👦</div>
+      <div class="lb-info"><div class="lb-name">Zain K.</div><div class="lb-level">⚡ Level 7 – Cyber Hero</div></div>
+      <div class="lb-badges"><span class="lb-badge">🎣</span></div>
+      <div><div class="lb-xp">900</div><div class="lb-missions">9 missions</div></div>
+    </div>
+    <div class="lb-row you">
+      <div class="lb-rank-num" style="color:var(--purple-light)">7</div>
+      <div class="lb-avatar-circle" style="background:rgba(108,60,225,0.3)">😊</div>
+      <div class="lb-info"><div class="lb-name" style="color:var(--purple-light)">Hooria (You) 👈</div><div class="lb-level">⚡ Level 7 – Cyber Hero</div></div>
+      <div class="lb-badges"><span class="lb-badge">🔍</span><span class="lb-badge">🎣</span><span class="lb-badge">🛡️</span><span class="lb-badge">⚡</span><span class="lb-badge">🦸</span></div>
+      <div><div class="lb-xp" style="color:var(--purple-light)">650</div><div class="lb-missions">12 missions</div></div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-rank-num" style="color:var(--muted)">8</div>
+      <div class="lb-avatar-circle">👧</div>
+      <div class="lb-info"><div class="lb-name">Mahnoor S.</div><div class="lb-level">⚡ Level 6 – Link Detective</div></div>
+      <div class="lb-badges"><span class="lb-badge">🔍</span></div>
+      <div><div class="lb-xp">550</div><div class="lb-missions">8 missions</div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

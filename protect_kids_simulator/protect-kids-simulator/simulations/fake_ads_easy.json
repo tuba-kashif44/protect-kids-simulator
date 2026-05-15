@@ -1,0 +1,77 @@
+[
+  {
+    "id": 1,
+    "level": "easy",
+    "type": "popup",
+    "url": "free-robux-now.xyz/claim",
+    "tag": "Pop-up!",
+    "title": "YOU WON! Claim FREE Robux!",
+    "body": "You are visitor #1000! Get 10,000 Robux FREE before the timer runs out: 00:59",
+    "fake_url": "free-robux-now.xyz/claim",
+    "cta_text": "CLAIM NOW!",
+    "choices": ["Click and claim", "Ignore it", "Report scam"],
+    "correct_index": 2,
+    "xp_reward": 30,
+    "villain_taunt_win": "Noooo! You spotted my Robux trap!",
+    "villain_taunt_lose": "Hehehe! You clicked my Robux bait!",
+    "feedback_win": "Shadow Hacker's Robux trap — CAUGHT!",
+    "feedback_lose": "Oops! That was Shadow Hacker's Robux trap.",
+    "explanation": "Roblox NEVER gives free Robux through pop-up ads. This is Shadow Hacker trying to steal your account!",
+    "clues": [
+      "roblox.com would NEVER pop up on other websites",
+      "Fake countdown timer is a pressure trick",
+      "free-robux-now.xyz is NOT roblox.com",
+      "You cannot win something you never entered"
+    ]
+  },
+  {
+    "id": 2,
+    "level": "easy",
+    "type": "banner",
+    "url": "gamingzone.net/news",
+    "tag": "Banner ad",
+    "title": "5,000 FREE V-Bucks!",
+    "body": "No survey. No download needed. Instant delivery to your account!",
+    "fake_url": "vbucks-generator.ru/free",
+    "cta_text": "Get Now!",
+    "choices": ["Click to get V-Bucks", "Scroll past it", "Report the ad"],
+    "correct_index": 2,
+    "xp_reward": 25,
+    "villain_taunt_win": "You reported my shiny V-Bucks ad! No fair!",
+    "villain_taunt_lose": "Free V-Bucks? More like a STOLEN account!",
+    "feedback_win": "Good catch! You reported Shadow Hacker's V-Bucks ad!",
+    "feedback_lose": "Shadow Hacker's free V-Bucks banner was a trap!",
+    "explanation": "Epic Games NEVER gives free V-Bucks through banner ads on random websites. The .ru domain is a huge red flag!",
+    "clues": [
+      "vbucks-generator.ru has NOTHING to do with Epic Games",
+      ".ru domain means it is not Epic Games' real server",
+      "Free in-game currency ads = 100% scam, every single time",
+      "No survey, no download is just to lower your guard"
+    ]
+  },
+  {
+    "id": 3,
+    "level": "easy",
+    "type": "popup_virus",
+    "url": "chrome://newtab — suspicious pop-up appeared!",
+    "tag": "Scareware!",
+    "title": "VIRUS DETECTED! YOUR PC IS AT RISK!",
+    "body": "5 viruses found! Your personal photos and passwords may be stolen. Call Microsoft Support NOW: +1-800-FAKE-XXX",
+    "fake_url": "+1-800-FAKE-XXX",
+    "cta_text": "Call Now & Fix",
+    "choices": ["Call the number", "Close the browser", "Ask a parent now"],
+    "correct_index": 2,
+    "xp_reward": 40,
+    "villain_taunt_win": "You asked for help instead of calling me! Nooo!",
+    "villain_taunt_lose": "You called my fake number! Now I have your details!",
+    "feedback_win": "Brilliant! Asking for help was exactly right!",
+    "feedback_lose": "That phone number belongs to Shadow Hacker's gang!",
+    "explanation": "Microsoft NEVER contacts you through browser pop-ups. This is scareware — designed to scare you into calling scammers!",
+    "clues": [
+      "Real Microsoft NEVER shows pop-ups asking you to call them",
+      "The DO NOT close instruction is a trick — just close it!",
+      "Asking a parent or teacher is always the right first move",
+      "These fake numbers connect to criminals who steal money from families"
+    ]
+  }
+]

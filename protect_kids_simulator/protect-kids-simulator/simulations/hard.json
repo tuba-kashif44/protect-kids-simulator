@@ -1,0 +1,49 @@
+[
+  {
+    "id": 5,
+    "title": "The Fake Moderator Trap",
+    "difficulty": "hard",
+    "topic": "social_engineering",
+    "xp_reward": 200,
+    "message": "Hello player! I am an OFFICIAL game moderator. Our system detected you may have received duplicate items. To fix this, please share your account session token so we can reset it. This is MANDATORY or you will be banned.",
+    "sender": "[MOD] GameMaster_Official",
+    "fake_url": null,
+    "warning_clues": [
+      "Real moderators NEVER ask for session tokens",
+      "Threat of banning creates panic — manipulation tactic",
+      "Contacting you through regular chat (not official channels)",
+      "Urgency + threat = classic social engineering"
+    ],
+    "choices": [
+      {"id": "click", "label": "Give them the session token to avoid ban", "emoji": "🔑"},
+      {"id": "ignore", "label": "Just ignore and hope for the best", "emoji": "😶"},
+      {"id": "report", "label": "Report this fake moderator immediately", "emoji": "🚨"}
+    ],
+    "correct_answer": "report",
+    "explanation": "This is a fake moderator attack! Real game moderators NEVER request session tokens through chat. This is advanced social engineering using fear (ban threat) to steal your account."
+  },
+  {
+    "id": 6,
+    "title": "The Ultimate Prize Storm",
+    "difficulty": "hard",
+    "topic": "phishing",
+    "xp_reward": 200,
+    "message": "🔥 FINAL NOTICE: Your FREE PlayStation 5 + $500 GameStop card is waiting! You are the #1 selected winner from 10 million players! CLAIM IN 60 SECONDS or prize goes to next winner! Verify identity at link below.",
+    "sender": "Sony_Playstation_Prize_Official2026",
+    "fake_url": "ps5-prize-winner-verify.info/claim/urgent",
+    "warning_clues": [
+      "Extreme urgency: '60 seconds only'",
+      "Suspicious domain: ps5-prize-winner-verify.info",
+      "Asks for 'identity verification' — wants personal data",
+      "Combines multiple prizes (PS5 + gift card) for maximum temptation",
+      "You never entered this contest"
+    ],
+    "choices": [
+      {"id": "click", "label": "Click NOW before the timer runs out!", "emoji": "🖱️"},
+      {"id": "ignore", "label": "Ignore — this looks fake", "emoji": "😶"},
+      {"id": "report", "label": "Report it as a scam immediately", "emoji": "🚨"}
+    ],
+    "correct_answer": "report",
+    "explanation": "This sophisticated scam uses extreme urgency, huge rewards, and identity verification to steal your personal information. Real prize draws NEVER have 60-second claim windows!"
+  }
+]

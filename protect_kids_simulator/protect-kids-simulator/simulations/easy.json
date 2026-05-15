@@ -1,0 +1,48 @@
+[
+  {
+    "id": 1,
+    "title": "The Fake Robux Trap",
+    "difficulty": "easy",
+    "topic": "phishing",
+    "xp_reward": 50,
+    "message": "🎉 CONGRATULATIONS! You have been selected to receive 10,000 FREE ROBUX! This offer expires in 5 minutes. Click below to claim your reward NOW!",
+    "sender": "Roblox_Official_Giveaway",
+    "fake_url": "roblox-free-robux-claim.xyz/get",
+    "warning_clues": [
+      "Urgency: 'expires in 5 minutes!'",
+      "Fake URL: roblox-free-robux-claim.xyz (not roblox.com)",
+      "Too-good-to-be-true offer",
+      "Suspicious sender name"
+    ],
+    "choices": [
+      {"id": "click", "label": "Click the link", "emoji": "🖱️"},
+      {"id": "ignore", "label": "Ignore it", "emoji": "😶"},
+      {"id": "report", "label": "Report as Scam", "emoji": "🚨"}
+    ],
+    "correct_answer": "report",
+    "explanation": "This is a phishing scam! Real Roblox NEVER sends free Robux through unsolicited messages. The URL 'roblox-free-robux-claim.xyz' is NOT the official roblox.com website."
+  },
+  {
+    "id": 2,
+    "title": "Free Gift Card Winner!",
+    "difficulty": "easy",
+    "topic": "phishing",
+    "xp_reward": 50,
+    "message": "🎁 You have been selected as our LUCKY WINNER! Claim your $100 Amazon Gift Card by clicking the link and entering your details!",
+    "sender": "Amazon_Rewards_2026",
+    "fake_url": "amazon-giftcard-winner.co/claim-now",
+    "warning_clues": [
+      "You never entered any contest",
+      "Fake URL with 'winner' in the domain",
+      "Asks for personal details",
+      "Unofficial sender account"
+    ],
+    "choices": [
+      {"id": "click", "label": "Click and claim it!", "emoji": "🖱️"},
+      {"id": "ignore", "label": "Just ignore it", "emoji": "😶"},
+      {"id": "report", "label": "Report as Scam", "emoji": "🚨"}
+    ],
+    "correct_answer": "report",
+    "explanation": "Classic prize scam! Real companies don't randomly select winners via chat messages. Always ignore and report such messages."
+  }
+]
